@@ -43,8 +43,8 @@ media_ue <- df_original_nombres |>
    ggplot(aes(x = time, y = values, colour = geo, group = geo)) + 
    geom_line() +
    geom_hline( yintercept = 1.26,
-     colour = "red",
-     linewidth = 1.2,
+     colour = "black",
+     linewidth = 0.6,
      linetype = "dashed") +
    scale_color_manual(
      values = c(
@@ -69,7 +69,11 @@ media_ue <- df_original_nombres |>
  
  
  
-gr_evolucion_gasto_defensa + geom_text(data = df_original_nombres_sin_medias_ue |> 
+paises_destacados <- c("Estonia", "Poland", "Lithuania", 
+                       "Slovakia", "Hungary", "Romania", "Finland", 
+                       "Latvia", "Spain", "Ireland", "Iceland", "Greece")
+ 
+gr_evolucion_gasto_defensa<- gr_evolucion_gasto_defensa + geom_text(data = df_original_nombres_sin_medias_ue |> 
                                         filter(geo %in% paises_destacados, !is.na(values)) |> 
                                           group_by(geo) |> 
                                          slice_max(time, n=1),
@@ -80,31 +84,34 @@ gr_evolucion_gasto_defensa + geom_text(data = df_original_nombres_sin_medias_ue 
                                       scale_x_date(expand= expansion(mult= c(0.01, 0.10)))
                                         
 
-
-
-
-                                    
-paises_destacados <- c(
-  "Estonia", "Poland", "Lithuania",
-  "Spain", "Ireland", "Iceland",
-  "Slovakia", "Hungary", "Romania",
-  "Finland", "Latvia", "Greece")
-
-
-
-
-
-
-#-----------
-gr_evolucion_gasto_defensa  + geom_text(
-  data = df_original_nombres_sin_medias_ue,
-  aes(label = geo),
-  hjust = -0.2,
-  size = 2.5)   #esto es solo para ver que líeas/países actuaban de una manera más destacada
-#---------------
+gr_evolucion_gasto_defensa<- gr_evolucion_gasto_defensa + geom_vline(xintercept= as.Date("2022-01-01"), 
+                                        colour= "black", 
+                                        linewidth = 1.2, 
+                                        linetype= "dashed") + 
+  annotate("text", 
+           x= as.Date("2022-01-01"), 
+           y= Inf, 
+           label= "Guerra de Ucrania (2022)", 
+           colour= "black",
+           hjust= -0.1, 
+           vjust= 1.5, 
+           size= 3) + 
+  annotate("text", 
+           x= min(df_original_nombres_sin_medias_ue$time, na.rm= TRUE), 
+           y= 1.26, 
+           label= "Media UE (1,26%)",
+           colour="black", 
+           hjust= -0.1, 
+           vjust= -1, 
+           size= 3) + 
+  theme(panel.grid.major= element_blank(), 
+        panel.grid.minor= element_blank(), 
+        axis.text.x = element_text(angle= 45, hjust= 1))+
+  scale_y_continuous ( breaks= seq(0, 3, by= 0.25)) + 
+  scale_x_date(date_breaks= "1 year", date_labels = "%Y",
+               expand= expansion(mult=c(0.01, 0.10)))
+          
  
- 
-
 
 
 

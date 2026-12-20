@@ -1,4 +1,4 @@
-#GRAFICO COROPLETAS GASTO EN DEFENSA POR PAISES DE EUROPA
+#MAPA GASTO EN DEFENSA POR PAISES DE EUROPA
 
 
 
@@ -18,20 +18,20 @@ dic_unit |>  filter(str_detect(full_name, "GDP"))   #Queremos términos en porce
 
 
 df_original <- get_eurostat("gov_10a_exp",
-  filters = list(time=2024))   #en 2025 no me salian datos de muchos países
+                            filters = list(time=2024))   #en 2025 no me salian datos de muchos países
 
 #tipo de gasto en defensa
 dic_cofog <- get_eurostat_dic("cofog99") #quiero ver como se llama el gasto en defensa
 
 
 dic_cofog |> filter(str_detect(full_name,  
-                  regex("defence", ignore_case = TRUE)))    #usaremos simplemente GF02 (defence), para no duplicar valores y no separar aun en categorias
+                               regex("defence", ignore_case = TRUE)))    #usaremos simplemente GF02 (defence), para no duplicar valores y no separar aun en categorias
 
 
 #3. DESCARGAMOS DIRECTAMENTE EL GASTO EN DEFENSA GLOBAL-----------------------
 
 
- 
+
 dic_na_item <- get_eurostat_dic("na_item")
 
 dic_na_item |>
@@ -59,7 +59,7 @@ df_defensa_pc_pib <- df_original |>
 #4. VOY A ARREGLAR LOS DATOS PARA HACER EL MAPA
 df_defensa_mapa <- df_defensa_pc_pib |>
   filter(!startsWith(geo, "EU"), 
-          !startsWith(geo, "EA"))
+         !startsWith(geo, "EA"))
 
 #5. DESCARGAMOS LAS GEOMETRÍAS DE EUROPA
 #Con giscorR
@@ -67,7 +67,7 @@ df_defensa_mapa <- df_defensa_pc_pib |>
 mapa_europa <- gisco_get_countries(year= "2024", 
                                    resolution= "20", 
                                    epsg= "4326") |> 
-                filter(EU_STAT== "T")
+  filter(EU_STAT== "T")
 
 
 #6. UNIMOS LOS DATOS CON EL MAPA
@@ -96,7 +96,7 @@ mapa_gasto_defensa_2024 <- mapa_defensa |> ggplot() +
 #8. VOY A HACER LO MISMO PERO PARA EL PRIMER AÑO QUE TENEMOS DATOS Y 2022 (GUERRA EN UCRANIA)
 
 df_original_2022 <- get_eurostat("gov_10a_exp",
-                            filters = list(time=2022))  
+                                 filters = list(time=2022))  
 
 df_defensa_pc_pib_2022 <- df_original_2022 |>
   filter(
@@ -164,5 +164,3 @@ mapa_gasto_defensa_2000  <- mapa_defensa_2000  |> ggplot() +
        caption= "Fuente: Eurostat") + 
   theme_minimal() + 
   theme(plot.caption= element_text(hjust= 1))
-#---------------------
-
