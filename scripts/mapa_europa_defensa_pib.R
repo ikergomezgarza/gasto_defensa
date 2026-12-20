@@ -82,7 +82,8 @@ mapa_gasto_defensa_2024 <- mapa_defensa |> ggplot() +
   scale_fill_gradient(low= "#DCEAF7", 
                       high= "#08306B", 
                       name= "% del PIB", 
-                      breaks = seq(0, 4, by = 0.5)) + 
+                      breaks = seq(0, 4, by = 0.5), 
+                      trans= "sqrt") + 
   coord_sf(xlim = c(-25, 45), 
            ylim= c(34, 72), 
            expand= FALSE) + 
@@ -164,3 +165,14 @@ mapa_gasto_defensa_2000  <- mapa_defensa_2000  |> ggplot() +
        caption= "Fuente: Eurostat") + 
   theme_minimal() + 
   theme(plot.caption= element_text(hjust= 1))
+
+
+
+
+
+
+
+#QUIERO PROBAR A HACER LO DE ANIMACION
+
+
+
