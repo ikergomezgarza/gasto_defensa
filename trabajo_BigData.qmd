@@ -1,0 +1,285 @@
+---
+title: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES "
+
+description: "PRUEBA" #CAMBIARLO
+ 
+author:       ###############                        
+  - name: Pepe Botika
+    affiliation: Universitat de València
+  - name: Bufalo Bill
+    affiliation: Universitat de València
+  - name: Sofia Gregori Vallés
+    affiliation: Universitat de València
+    
+date: today
+
+format: 
+  html: 
+    toc: true
+    toc-location: left
+    title-block-banner: true
+
+execute: 
+  echo: true
+  error: true
+  warning: false
+  message: false
+---
+
+
+<!-- esto es un ejemplo: cambiadlo por vuestro trabajo, pero mantened la estructura:
+     resumen, introducción, datos, resultados, conclusiones y bibliografía -->
+
+## Resumen
+
+Se compara la edad a la que los jóvenes se van de casa de sus padres en los países europeos y se mira si
+tiene que ver con lo que les cuesta la vivienda. Con datos de Eurostat de 2024, los jóvenes
+españoles se van de casa con 30 años, 8 más que los suecos. Pero, en los países donde se van más tarde
+hay **menos** jóvenes que gasten más del 40 % de su renta en vivienda: claro, el que sigue en casa de sus padres no
+paga alquiler.
+
+
+## Introducción
+
+Los jóvenes españoles se van de casa muy tarde, y muchas veces se dice que la culpa es de lo cara
+que está la vivienda. Las preguntas de este trabajo son dos:
+
+1. ¿A qué edad se van de casa los jóvenes en cada país europeo?
+2. ¿En los países donde se van más tarde tienen los jóvenes más problemas para pagar la vivienda?
+
+::: {.callout-tip}
+## Las preguntas
+Mejor una o dos preguntas concretas, que se puedan contestar con datos, que un tema muy general
+("los jóvenes y la vivienda").
+:::
+
+
+## Datos
+
+Se usan tres tablas de [Eurostat](https://ec.europa.eu/eurostat):
+
+- [`yth_demo_030`](https://ec.europa.eu/eurostat/databrowser/view/yth_demo_030/default/table): la edad media a la que los jóvenes se van de casa de sus padres, por sexo (Eurostat, 2026a);
+- [`ilc_lvho07a`](https://ec.europa.eu/eurostat/databrowser/view/ilc_lvho07a/default/table): el % de jóvenes de 16 a 29 años que viven en hogares que gastan más del 40 % de su
+  renta en vivienda, lo que Eurostat llama "sobrecarga por los gastos de vivienda" (Eurostat, 2026b);
+- [`prc_ppp_ind`](https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind/default/table): el nivel de precios de la vivienda (con el agua, la luz y el gas) de cada país,
+  con la media de la UE igual a 100 (Eurostat, 2026c).
+
+Se descargaron con el paquete `eurostat` (Lahti et al., 2017) y se guardó una copia en la carpeta `datos/`,
+para que la web no dependa de la conexión con Eurostat^[El script con el que se descargaron está
+en `datos/00_descargar_datos.R`.].
+
+::: {.column-margin}
+Los datos, ya descargados, en la carpeta `datos/`.
+:::
+
+```{r}
+2+2
+```
+
+
+
+## Resultados
+
+### ¿A qué edad se van de casa?
+
+```{r}
+2+2
+```
+
+Las diferencias son grandes (@fig-edad): en Finlandia, Dinamarca y Suecia los jóvenes se van de
+casa con unos 22 años; en Croacia, Eslovaquia, Grecia o Italia, con más de 30. En España, con
+[`r edad_es` años]{.subrayado-naranjita}.
+
+### ¿Tiene que ver con la vivienda?
+
+Se puede ver con un gráfico y con una tabla (en pestañas).
+
+::: {.panel-tabset}
+
+## Gráfico
+
+```{r}
+2+2
+```
+
+[Fuente: Eurostat (yth_demo_030 e ilc_lvho07a)]{.fuente}
+
+## Interactivo
+
+Con `plotly::ggplotly()` un gráfico de ggplot se vuelve interactivo (pasa el ratón por encima de
+los puntos).
+
+```{r}
+2+2
+```
+
+:::
+
+Se esperaba que donde los jóvenes se van más tarde hubiese más jóvenes con problemas para pagar la
+vivienda, pero no (@fig-vivienda y @tbl-vivienda): en Dinamarca o Noruega, donde se van muy pronto, muchos jóvenes gastan más del 40 % de su renta en vivienda; en
+España, solo el `r paises$sobrecarga[paises$geo == "ES"]` %.
+
+::: {.callout-note}
+## cuidado!!!
+La sobrecarga de los jóvenes españoles es baja porque no se han ido de casa. Con estos datos no se
+puede saber si se quedan en casa porque la vivienda es cara; para eso habría que mirar, por ejemplo,
+el precio de los alquileres.
+:::
+
+### Un modelo de regresión
+
+La recta del @fig-vivienda es una regresión lineal: `lm(edad ~ sobrecarga)`. Pero la sobrecarga no
+mide lo cara que es la vivienda, así que se añade el nivel de precios de la vivienda de cada país. Y
+como los datos están también por sexo, en un tercer modelo se añade una variable *dummy* (vale 1 para
+las mujeres y 0 para los hombres):
+
+```{r}
+2+2
+```
+
+Con `modelsummary::modelsummary()` salen los tres modelos en una tabla, como en los artículos:
+
+```{r}
+2+2
+```
+
+En la @tbl-modelo:
+
+- Parece que donde hay más jóvenes con sobrecarga, los jóvenes se van de casa antes. Pero podría
+  ser al revés: los que ya se han ido de casa son los que pagan alquiler o hipoteca, así que la
+  sobrecarga sería más una consecuencia de irse de casa que una causa. En España casi todos siguen
+  en casa de sus padres y, por eso, casi ninguno tendría ese gasto.
+- El nivel de precios también tiene signo negativo: parece que donde la vivienda es más cara (los
+  países nórdicos), los jóvenes se van **antes**. Podría ser porque el índice mide lo cara que es
+  la vivienda, pero no la compara con lo que se gana: en los países ricos la vivienda es cara, pero
+  los sueldos también son altos. Seguramente el índice está recogiendo sobre todo lo rico que es
+  cada país; habría que comparar los precios con la renta.
+- Con la misma sobrecarga y los mismos precios, parece que las mujeres se van de casa
+  `r num(abs(coef(modelo_sexo)["mujer"]), 1)` años antes que los hombres. Podría tener que ver con
+  que se emparejan antes, y muchas veces con hombres algo mayores.
+- El R² pasa de `r num(summary(modelo)$r.squared, 2)` a
+  `r num(summary(modelo_sexo)$r.squared, 2)`: los modelos parecen explicar algo más, pero sigue
+  quedando mucho sin explicar. Podrían influir otras cosas, como la tradición familiar, el paro
+  juvenil o las ayudas a los jóvenes.
+
+::: {.callout-note}
+## cuidado!!!
+Que haya relación no quiere decir que una cosa cause la otra. Además, en el modelo 3 cada país sale
+dos veces (hombres y mujeres), así que las observaciones no son independientes: en un trabajo de
+verdad habría que tenerlo en cuenta.
+:::
+
+### La evolución en España
+
+```{r}
+2+2
+```
+
+En España la edad de emancipación bajó hasta 2008 y, desde la crisis, no ha dejado de subir: ya
+llega a los 30 años (@fig-evolucion).
+
+
+### España: la edad de emancipación y la vivienda, año a año
+
+Por último, los dos datos en el mismo gráfico, pero solo para España: cada punto es un año y la línea
+los une en orden.
+
+```{r}
+2+2
+```
+
+::: {.callout-tip}
+## `geom_path()` vs `geom_line()`
+`geom_line()` une los puntos por orden de x; `geom_path()`, en el orden de las filas. Por eso antes
+se ordena por año con `arrange(year)`.
+:::
+
+En el @fig-espana se ve lo mismo que entre países, pero a lo largo del tiempo: hasta 2008 (el
+*boom*) los jóvenes se iban de casa algo antes y cada vez más gastaban mucho en vivienda; desde 2014
+se van cada vez más tarde y la sobrecarga baja.
+
+## Extra: tablas, gráficos y mapas más vistosos
+
+::: {.callout-note}
+## Extra
+Esto no hace falta que esté en vuestro trabajo: son ideas por si queréis que la web sea más
+vistosa.
+:::
+
+### Una tabla interactiva
+
+Con `DT::datatable()` se puede ordenar la tabla por cualquier columna y buscar un país.
+
+```{r}
+2+2
+```
+
+### Una tabla con minigráficos
+
+Con el pkg `gtExtras` se puede poner un pequeño gráfico en cada fila; aquí, la evolución de la edad
+de emancipación desde 2010 en los 10 países donde los jóvenes se van más tarde.
+
+```{r}
+2+2
+```
+
+### Un mapa
+
+Con pestañas: el mapa de 2024 y, en la segunda, un *small multiple* (el mismo mapa para varios años, con `facet_wrap()`).
+
+::: {.panel-tabset}
+
+## 2024
+
+```{r}
+2+2
+```
+
+## Varios años
+
+```{r}
+2+2
+```
+
+:::
+
+En el @fig-mapa se ve muy bien la diferencia entre el norte y el sur y el este de Europa. Y en el
+@fig-mapa-anyos, que en España y en Grecia cada vez se van de casa más tarde.
+
+## Conclusiones
+
+::: {.callout-important}
+Los jóvenes españoles se van de casa con 30 años, 8 más que los suecos.
+:::
+
+- Entre países hay casi 10 años de diferencia: los nórdicos se van de casa muy pronto y los del sur
+  y del este, muy tarde.
+- En los países donde los jóvenes se van de casa más tarde hay menos jóvenes que gasten más del 40 %
+  de su renta en vivienda: el que no se va de casa no paga alquiler.
+- Para saber si la vivienda cara retrasa la emancipación habría que añadir datos de precios.
+
+
+## Bibliografía
+
+<!-- las referencias se escriben a mano: en el texto, (Autor, año), y aquí el listado, por orden alfabético -->
+
+- Eurostat (2026a). *Estimated average age of young people leaving the parental household by sex* (`yth_demo_030`). <https://ec.europa.eu/eurostat/databrowser/view/yth_demo_030/default/table>. Datos descargados el 19 de noviembre de 2026.
+- Eurostat (2026b). *Housing cost overburden rate by age, sex and poverty status - EU-SILC survey* (`ilc_lvho07a`). <https://ec.europa.eu/eurostat/databrowser/view/ilc_lvho07a/default/table>. Datos descargados el 19 de noviembre de 2026.
+- Eurostat (2026c). *Purchasing power parities (PPPs), price level indices and real expenditures for ESA 2010 aggregates* (`prc_ppp_ind`). <https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind/default/table>. Datos descargados el 19 de noviembre de 2026.
+- Lahti, L., Huovari, J., Kainu, M. y Biecek, P. (2017). Retrieval and analysis of Eurostat open data with the eurostat package. *The R Journal*, 9(1), 385-392. <https://doi.org/10.32614/RJ-2017-019>
+
+<br>
+
+::: {.callout-note collapse="true"}
+## Información sobre la sesión (pincha para verla)
+
+```{r}
+#| label: sesion
+#| echo: false
+sessioninfo::session_info()
+```
+:::
+
+
+
+
