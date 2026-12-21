@@ -1,0 +1,26 @@
+project:
+  type: website
+  
+website:
+  title: "ANÁLISIS ECONÓMICO DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES"
+  navbar: 
+    left: 
+      - href: index.qmd
+        text: Inicio
+  
+format:
+  html: 
+    theme: cosmo
+    toc: true
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-tools: true
+
+execute: 
+  echo: true
+  warning: false
+  error: true
+  message: false
+    
+
