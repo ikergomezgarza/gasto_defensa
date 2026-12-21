@@ -76,30 +76,30 @@ mapa_defensa  <- mapa_europa |>
 
 
 #7. HACEMOS EL MAPA
-
+##MAPA 2024 -----------------
 mapa_gasto_defensa_2024 <- mapa_defensa |> ggplot() + 
   geom_sf(aes(fill= values), linewidth = 0.2) + 
-  scale_fill_gradient(low= "#DCEAF7", 
-                      high= "#08306B", 
-                      name= "% del PIB", 
-                      breaks = seq(0, 4, by = 0.5), 
-                      trans= "sqrt") + 
+  scale_fill_gradientn(colours= c("#DCEAF7", "#A6C8E5", "#6B9BCB", "#08306B"),
+                       values= c(0, 0.25, 0.45, 1),
+                       name= "% del PIB", 
+                       breaks = seq(0, 4, by = 0.3)) + 
+  labs(title= "Año 2024")+
   coord_sf(xlim = c(-25, 45), 
            ylim= c(34, 72), 
            expand= FALSE) + 
-  labs(title= "Gasto público en defensa en la Unión Europea", 
-       subtitle= "Porcentaje del PIB. Año 2024", 
-       caption= "Fuente: Eurostat") + 
   theme_minimal() + 
-  theme(plot.caption= element_text(hjust= 1))
+  theme(plot.caption= element_text(hjust= 1)) + theme(
+     axis.text = element_blank(),
+     axis.title = element_blank(),
+     axis.ticks = element_blank()  )
 
 #------------------
-#8. VOY A HACER LO MISMO PERO PARA EL PRIMER AÑO QUE TENEMOS DATOS Y 2022 (GUERRA EN UCRANIA)
+#8. VOY A HACER LO MISMO PERO PARA EL PRIMER AÑO QUE TENEMOS DATOS Y 2019 ( ANTES DE LA GUERRA EN UCRANIA)
 
-df_original_2022 <- get_eurostat("gov_10a_exp",
-                                 filters = list(time=2022))  
+df_original_2019 <- get_eurostat("gov_10a_exp",
+                                 filters = list(time=2019))  
 
-df_defensa_pc_pib_2022 <- df_original_2022 |>
+df_defensa_pc_pib_2019 <- df_original_2019 |>
   filter(
     freq == "A",
     unit == "PC_GDP",
@@ -107,28 +107,32 @@ df_defensa_pc_pib_2022 <- df_original_2022 |>
     cofog99 == "GF02",
     na_item == "TE")  
 
-df_defensa_mapa_2022 <- df_defensa_pc_pib_2022 |>
+df_defensa_mapa_2019 <- df_defensa_pc_pib_2019 |>
   filter(!startsWith(geo, "EU"), 
          !startsWith(geo, "EA"))
 
-mapa_defensa_2022  <- mapa_europa |> 
-  left_join(df_defensa_mapa_2022, by= c("CNTR_ID" = "geo"))
+mapa_defensa_2019  <- mapa_europa |> 
+  left_join(df_defensa_mapa_2019, by= c("CNTR_ID" = "geo"))
 
 
-mapa_gasto_defensa_2022 <- mapa_defensa_2022 |> ggplot() + 
+
+##MAPA 2019 --------------
+mapa_gasto_defensa_2019 <- mapa_defensa_2019|> ggplot() + 
   geom_sf(aes(fill= values), linewidth = 0.2) + 
-  scale_fill_gradient(low= "#DCEAF7", 
-                      high= "#08306B", 
-                      name= "% del PIB", 
-                      breaks = seq(0, 4, by = 0.5)) + 
+  scale_fill_gradientn(colours= c("#DCEAF7", "#A6C8E5", "#6B9BCB", "#08306B"),
+                       values= c(0, 0.25, 0.45, 1),
+                       name= "% del PIB", 
+                       breaks = seq(0, 4, by = 0.3)) + 
+  labs(title= "Año 2019")+
   coord_sf(xlim = c(-25, 45), 
            ylim= c(34, 72), 
            expand= FALSE) + 
-  labs(title= "Gasto público en defensa en la Unión Europea", 
-       subtitle= "Porcentaje del PIB. Año 2022", 
-       caption= "Fuente: Eurostat") + 
   theme_minimal() + 
-  theme(plot.caption= element_text(hjust= 1))
+  theme(plot.caption= element_text(hjust= 1)) + 
+  theme(
+    axis.text = element_blank(),
+    axis.title = element_blank(),
+    axis.ticks = element_blank() )
 
 
 #---------------2000
@@ -150,29 +154,32 @@ df_defensa_mapa_2000  <- df_defensa_pc_pib_2000  |>
 mapa_defensa_2000   <- mapa_europa |> 
   left_join(df_defensa_mapa_2000 , by= c("CNTR_ID" = "geo"))
 
-
+##MAPA 2000 ---------------
 mapa_gasto_defensa_2000  <- mapa_defensa_2000  |> ggplot() + 
   geom_sf(aes(fill= values), linewidth = 0.2) + 
-  scale_fill_gradient(low= "#DCEAF7", 
-                      high= "#08306B", 
+  scale_fill_gradientn(colours= c("#DCEAF7", "#A6C8E5", "#6B9BCB", "#08306B"),
+                      values= c(0, 0.25, 0.45, 1),
                       name= "% del PIB", 
-                      breaks = seq(0, 4, by = 0.5)) + 
+                      breaks = seq(0, 4, by = 0.3)) + 
+  labs(title= "Año 2000")+
   coord_sf(xlim = c(-25, 45), 
            ylim= c(34, 72), 
-           expand= FALSE) + 
-  labs(title= "Gasto público en defensa en la Unión Europea", 
-       subtitle= "Porcentaje del PIB. Año 2022", 
-       caption= "Fuente: Eurostat") + 
+           expand= FALSE)+ 
   theme_minimal() + 
-  theme(plot.caption= element_text(hjust= 1))
+  theme(plot.caption= element_text(hjust= 1)) + 
+  theme(
+    axis.text = element_blank(),
+    axis.title = element_blank(),
+    axis.ticks = element_blank())
 
 
+mapas_2000_2019_2024<- mapa_gasto_defensa_2000 + mapa_gasto_defensa_2019 + mapa_gasto_defensa_2024
+
+mapas_2000_2019_2024<- mapas_2000_2019_2024 + plot_annotation(
+  title = "Evolución del gasto público en defensa en la Unión Europea",
+  subtitle = "Gasto en defensa como porcentaje del PIB")
 
 
-
-
-
-#QUIERO PROBAR A HACER LO DE ANIMACION
 
 
 
