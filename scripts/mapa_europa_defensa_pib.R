@@ -39,7 +39,6 @@ dic_na_item |>
 
 #EN EL DATA FRAME NO HAY TOTAL DE GASTO EN DEFENSA, USAMOS TE
 
-
 #--------------------------------
 dic_sector <-  get_eurostat_dic("sector")
 
