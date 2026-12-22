@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.9.38">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -15,13 +15,10 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -80,10 +77,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-8952321b490b6c56119268484520950c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-ecd733761eb7ed0dbb3d5c5d5a69b6ca.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -234,10 +231,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="bienvenidos" class="level2">
 <h2 data-anchor-id="bienvenidos">BIENVENIDOS</h2>
+<<<<<<< HEAD
 <p>Bienvenidos a nuestro proyecto de análisis económico del sector de la defensa, en el que estudiamos la evolución del gasto militar y su creciente relevancia en el contexto económico y geopolítico actual.</p>
 <p>A través de diferentes enfoques, exploramos cómo se distribuye el gasto en defensa entre países, cómo ha evolucionado a lo largo del tiempo, en qué se emplean los recursos públicos y qué repercusiones tiene este sector en los mercados financieros.</p>
 <p>El proyecto se estructura en tres perspectivas complementarias: el análisis del gasto público y las diferencias entre países europeos, el estudio de la evolución del sector de defensa en los mercados bursátiles y el análisis del gasto militar a escala mundial.</p>
 <p>Nuestro objetivo es ofrecer una visión amplia del sector, combinando herramientas de análisis económico y visualización de datos aprendidas en clase para comprender mejor su evolución, sus tendencias y su importancia en la economía actual. <strong>¡Esperamos que disfrutéis del recorrido!</strong></p>
+=======
+<p>HAY QUE CCAMBIARLO</p>
+>>>>>>> 670d11dc94b9a6e388e4d850b49dc37b24755be8
 
 
 <!-- -->
@@ -330,16 +331,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
     function toggleCodeHandler(show) {
       return function(e) {
-        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
-        for (let i=0; i<cellDetails.length; i++) {
-          const details = cellDetails[i];
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
           if (show) {
             details.open = true;
           } else {
             details.removeAttribute("open");
           }
         }
-        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
         const fromCls = show ? "hidden" : "unhidden";
         const toCls = show ? "unhidden" : "hidden";
         for (let i=0; i<cellCodeDivs.length; i++) {
@@ -718,6 +719,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">## BIENVENIDOS</span></span>
+<<<<<<< HEAD
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>Bienvenidos a nuestro proyecto de análisis económico del sector de la defensa, en el que estudiamos la evolución del gasto militar y su creciente relevancia en el contexto económico y geopolítico actual.</span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>A través de diferentes enfoques, exploramos cómo se distribuye el gasto en defensa entre países, cómo ha evolucionado a lo largo del tiempo, en qué se emplean los recursos públicos y qué repercusiones tiene este sector en los mercados financieros.</span>
@@ -726,6 +728,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>Nuestro objetivo es ofrecer una visión amplia del sector, combinando herramientas de análisis económico y visualización de datos aprendidas en clase para comprender mejor su evolución, sus tendencias y su importancia en la economía actual.</span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>**¡Esperamos que disfrutéis del recorrido!**</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+=======
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>HAY QUE CCAMBIARLO</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+>>>>>>> 670d11dc94b9a6e388e4d850b49dc37b24755be8
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

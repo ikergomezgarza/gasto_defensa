@@ -1,33 +1,36 @@
 ---
 title: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES"
 
-subtitle: "Proyecto realizado para la asignatura de Programación y Manejo de Datos en la Era del Big Data"
-
-image: imagenes/imagen_portada.png
- 
-author:                          
-  - name: Iker Gomez Garza
-    affiliation: Universitat de València
-  - name: Miquel Martínez Escobar
-    affiliation: Universitat de València
-  - name: Sofia Gregori Vallés
-    affiliation: Universitat de València
-    
-date: "12/23/2026"
-lang: es
-about: 
-  template: trestles
-  image-shape: rectangle
+image: imagenes/foto.png          #- CAMBIALO !!! poned una foto vuestra
+about:
+  template: trestles              #- {jolla, trestles, solana, marquee, broadside}
+  image-shape: rectangle          #- {rectangle, rounded, round}
+  image-width: 16em
+  links:
+    - icon: envelope
+      text: Iker Gomez Garza
+      href: "mailto: igogar8@alumni.uv.es"           
+    - icon: envelope
+      text: Miquel Martínez Escobar
+      href: "mailto: mimares6@alumni.uv.es"           
+    - icon: envelope
+      text: Sofia Gregori Vallés
+      href: "mailto: sogreva@alumni.uv.es"   
+    - icon: github
+      text: Github
+      href: "mailto: igogar8@alumni.uv.es" 
+toc: false
+code-tools: false
 ---
 
+Hola, somos estudiantes de Economia
 
-## BIENVENIDOS
-Bienvenidos a nuestro proyecto de análisis económico del sector de la defensa, en el que estudiamos la evolución del gasto militar y su creciente relevancia en el contexto económico y geopolítico actual.
+Esta web sirve para presentar nuestro trabajo en equipo para la asignatura "Programación y manejo de datos en la era del Big Data", optativa de GECO en la Facultad de Economía de la Universitat de València.
 
-A través de diferentes enfoques, exploramos cómo se distribuye el gasto en defensa entre países, cómo ha evolucionado a lo largo del tiempo, en qué se emplean los recursos públicos y qué repercusiones tiene este sector en los mercados financieros.
+La web de la asignatura está [aquí](https://perezp44.github.io/intro-ds-26-27-web/) y los trabajos de nuestros compañeros de curso pueden verse [aquí](https://perezp44.github.io/intro-ds-26-27-web/05-trabajos-estudiantes.html).
 
-El proyecto se estructura en tres perspectivas complementarias: el análisis del gasto público y las diferencias entre países europeos, el estudio de la evolución del sector de defensa en los mercados bursátiles y el análisis del gasto militar a escala mundial.
+Nuestro trabajo lleva por título: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES". El objetivo es analizar como gastan el dinero diferentes paises en relacion a su PIB y esfuerzo economico y en que se destina el dinero
 
-Nuestro objetivo es ofrecer una visión amplia del sector, combinando herramientas de análisis económico y visualización de datos aprendidas en clase para comprender mejor su evolución, sus tendencias y su importancia en la economía actual.
+El trabajo puede verse [aquí](trabajo.qmd), y las slides [aquí](slides.qmd){target="_blank"}.
 
-**¡Esperamos que disfrutéis del recorrido!**
+
