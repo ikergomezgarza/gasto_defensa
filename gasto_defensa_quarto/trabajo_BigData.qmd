@@ -1,29 +1,18 @@
 ---
-title: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES "
+title: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES"
 
-description: "PRUEBA" #CAMBIARLO
+subtitle: "Proyecto realizado para la asignatura de Programación y Manejo de Datos en la Era del Big Data"
  
-author:       ###############                        
-  - name: Pepe Botika
+author:                          
+  - name: Iker Gomez Garza
     affiliation: Universitat de València
-  - name: Bufalo Bill
+  - name: Miquel Martínez Escobar
     affiliation: Universitat de València
   - name: Sofia Gregori Vallés
     affiliation: Universitat de València
     
 date: today
-
-format: 
-  html: 
-    toc: true
-    toc-location: left
-    title-block-banner: true
-
-execute: 
-  echo: true
-  error: true
-  warning: false
-  message: false
+lang: es
 ---
 
 ```{=html}

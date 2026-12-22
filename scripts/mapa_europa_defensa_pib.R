@@ -78,11 +78,7 @@ mapa_defensa  <- mapa_europa |>
 #7. HACEMOS EL MAPA
 ##MAPA 2024 -----------------
 mapa_gasto_defensa_2024 <- mapa_defensa |> ggplot() + 
-  geom_sf(aes(fill= values), linewidth = 0.2) + 
-  scale_fill_gradientn(colours= c("#DCEAF7", "#A6C8E5", "#6B9BCB", "#08306B"),
-                       values= c(0, 0.25, 0.45, 1),
-                       name= "% del PIB", 
-                       breaks = seq(0, 4, by = 0.3)) + 
+  geom_sf(aes(fill= values), linewidth = 0.2)  + 
   labs(title= "Año 2024")+
   coord_sf(xlim = c(-25, 45), 
            ylim= c(34, 72), 
@@ -118,11 +114,7 @@ mapa_defensa_2019  <- mapa_europa |>
 
 ##MAPA 2019 --------------
 mapa_gasto_defensa_2019 <- mapa_defensa_2019|> ggplot() + 
-  geom_sf(aes(fill= values), linewidth = 0.2) + 
-  scale_fill_gradientn(colours= c("#DCEAF7", "#A6C8E5", "#6B9BCB", "#08306B"),
-                       values= c(0, 0.25, 0.45, 1),
-                       name= "% del PIB", 
-                       breaks = seq(0, 4, by = 0.3)) + 
+  geom_sf(aes(fill= values), linewidth = 0.2) +
   labs(title= "Año 2019")+
   coord_sf(xlim = c(-25, 45), 
            ylim= c(34, 72), 
@@ -156,11 +148,7 @@ mapa_defensa_2000   <- mapa_europa |>
 
 ##MAPA 2000 ---------------
 mapa_gasto_defensa_2000  <- mapa_defensa_2000  |> ggplot() + 
-  geom_sf(aes(fill= values), linewidth = 0.2) + 
-  scale_fill_gradientn(colours= c("#DCEAF7", "#A6C8E5", "#6B9BCB", "#08306B"),
-                      values= c(0, 0.25, 0.45, 1),
-                      name= "% del PIB", 
-                      breaks = seq(0, 4, by = 0.3)) + 
+  geom_sf(aes(fill= values), linewidth = 0.2)  + 
   labs(title= "Año 2000")+
   coord_sf(xlim = c(-25, 45), 
            ylim= c(34, 72), 
@@ -171,13 +159,57 @@ mapa_gasto_defensa_2000  <- mapa_defensa_2000  |> ggplot() +
     axis.text = element_blank(),
     axis.title = element_blank(),
     axis.ticks = element_blank())
+#-----
+
+escala_defensa <- function() {
+  scale_fill_gradientn(
+    colours = c(
+      "#DCEAF7",
+      "#A6C8E5",
+      "#6B9BCB",
+      "#08306B"
+    ),
+    values = c(0, 0.25, 0.45, 1),
+    limits = c(0, 4),
+    breaks = seq(0, 4, by = 0.5),
+    name = "% del PIB",
+    oob = scales::squish )}
+
+mapa_gasto_defensa_2000 <- 
+  mapa_gasto_defensa_2000 +
+  escala_defensa()
+
+mapa_gasto_defensa_2019 <- 
+  mapa_gasto_defensa_2019 +
+  escala_defensa()
+
+mapa_gasto_defensa_2024 <- 
+  mapa_gasto_defensa_2024 +
+  escala_defensa()
 
 
-mapas_2000_2019_2024<- mapa_gasto_defensa_2000 + mapa_gasto_defensa_2019 + mapa_gasto_defensa_2024
+
+library(patchwork)
+#QUIERO SEÑALAR UNOS PAÍSES
+mapa_gasto_defensa_2024<- mapa_gasto_defensa_2024 +
+  annotate("text", x = 31.5, y = 58.7, label = "* EST", colour = "red", size = 2.5) +
+  annotate("text", x = 28.6, y = 56.9, label = "* LVA", colour = "red", size = 2.5) +
+  annotate("text", x = 28.0, y = 55.2, label = "* LTU", colour = "red", size = 2.5) +
+  annotate("text", x = 26.0, y = 52.0, label = "* POL", colour = "red", size = 2.5) +
+  annotate("text", x = 28.5, y = 42.7, label = "* BGR", colour = "red", size = 2.5)
+
+
+mapas_2000_2019_2024<- mapa_gasto_defensa_2000 + mapa_gasto_defensa_2019 + mapa_gasto_defensa_2024 + 
+  plot_layout(ncol= 3, guides= "collect") & 
+  theme(panel.grid= element_blank(), 
+        panel.blackground= element_blank(), 
+        legend.position = "right")
 
 mapas_2000_2019_2024<- mapas_2000_2019_2024 + plot_annotation(
   title = "Evolución del gasto público en defensa en la Unión Europea",
-  subtitle = "Gasto en defensa como porcentaje del PIB")
+  subtitle = "Gasto en defensa como porcentaje del PIB", 
+  caption = "Fuente: Elaboración propia a partir de datos de Eurostat (gov_10a_exp).")
+  
 
 
 
