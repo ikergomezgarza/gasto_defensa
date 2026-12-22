@@ -68,11 +68,7 @@ cc <- cc |> mutate(Fecha = as.Date(Fecha, format = "%d.%m.%Y")) |> arrange(pais,
 cc <-cc  |> rename(Volumen = Vol., Variación_Diaria =X..var.)
 cc <- cc |>  mutate(across(c(Último, Apertura, Máximo, Mínimo), ~ as.numeric(gsub(",", ".", gsub("\\.", "", .)))))
 
-cc<- cc |> 
-       group_by(empresa) |> mutate(grupo_precio = ifelse(
-                     max(Apertura, na.rm = TRUE) > 500, "Más de 500 €",
-                     ifelse(max(Apertura, na.rm = TRUE) > 100, "Entre 100 € y 500 €", "Menos de 100 €"))) |> 
-                     mutate(grupo_precio=factor(grupo_precio, levels=c("Más de 500 €", "Entre 100 € y 500 €", "Menos de 100 €")))
+
 
 
 cc1 <- left_join(cc,ss,by= "Fecha")
@@ -100,30 +96,27 @@ cc2 <- cc1 |>
     nombre == "Tipo de cambio Euro / Corona sueca")
 cc2$Apertura.y <- 1
 cc2$nombre <- "Euros"
-cc2 <- cc2 |> mutate(valores_euros= Apertura.x) |> select(empresa, pais, nombre, valores_euros, Fecha, grupo_precio,Apertura.y)
+cc2 <- cc2 |> mutate(valores_euros= Apertura.x) |> select(empresa, pais, nombre, valores_euros, Fecha,Apertura.y)
 data_frame_filtrado <- data_frame_si |>
   ungroup() |>
   select(
-    empresa = empresa.x,
+    empresa ,
     pais,
     nombre,
     valores_euros = Valor_en_euros,
     Fecha,
-    grupo_precio,
     Apertura.y
   ) |>
   mutate(Apertura.y = as.numeric(gsub(",", ".", gsub("\\.", "", Apertura.y))))
 cc2 <- cc2 |>
   ungroup() |>
   mutate(
-    grupo_precio = as.character(grupo_precio),
     Apertura.y   = as.numeric(Apertura.y)
   )
 
 data_frame_filtrado <- data_frame_filtrado |>
   ungroup() |>
   mutate(
-    grupo_precio = as.character(grupo_precio),
     Apertura.y   = as.numeric(gsub(",", ".", as.character(Apertura.y)))
   )
 df_final <- bind_rows(cc2, data_frame_filtrado) |>
