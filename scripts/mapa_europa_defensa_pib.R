@@ -31,7 +31,6 @@ dic_cofog |> filter(str_detect(full_name,
 #3. DESCARGAMOS DIRECTAMENTE EL GASTO EN DEFENSA GLOBAL-----------------------
 
 
-
 dic_na_item <- get_eurostat_dic("na_item")
 
 dic_na_item |>
@@ -126,7 +125,7 @@ mapa_gasto_defensa_2019 <- mapa_defensa_2019|> ggplot() +
     axis.ticks = element_blank() )
 
 
-#---------------2000
+#2000----------
 df_original_2000 <- get_eurostat("gov_10a_exp",
                                  filters = list(time=2000))  
 
@@ -202,9 +201,8 @@ mapas_2000_2019_2024<- mapa_gasto_defensa_2000 + mapa_gasto_defensa_2019 + mapa_
   plot_layout(ncol= 3, guides= "collect") & 
   theme(panel.grid= element_blank(), 
         panel.blackground= element_blank(), 
-        legend.position = "right")
-
-mapas_2000_2019_2024<- mapas_2000_2019_2024 + plot_annotation(
+        legend.position = "right")+
+  plot_annotation(
   title = "Evolución del gasto público en defensa en la Unión Europea",
   subtitle = "Gasto en defensa como porcentaje del PIB", 
   caption = "Fuente: Elaboración propia a partir de datos de Eurostat (gov_10a_exp).")

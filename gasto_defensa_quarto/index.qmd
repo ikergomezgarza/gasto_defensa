@@ -2,6 +2,8 @@
 title: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES"
 
 subtitle: "Proyecto realizado para la asignatura de Programación y Manejo de Datos en la Era del Big Data"
+
+image: imagenes/imagen_portada.png
  
 author:                          
   - name: Iker Gomez Garza
@@ -13,23 +15,11 @@ author:
     
 date: "12/23/2026"
 lang: es
+about: 
+  template: trestles
+  image-shape: rectangle
 ---
 
-```{r}
-library(knitr)
-include_graphics("imagenes/imagen_portada.png")
-
-```
 
 ## BIENVENIDOS
-
 HAY QUE CCAMBIARLO
-
-You can add options to executable code like this
-
-```{r}
-#| echo: false
-2 * 2
-```
-
-The `echo: false` option disables the printing of code (only output is displayed).

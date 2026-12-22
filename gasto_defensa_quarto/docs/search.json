@@ -1,0 +1,107 @@
+[
+  {
+    "objectID": "slides.html#quarto",
+    "href": "slides.html#quarto",
+    "title": "Análisis del gasto en defensa",
+    "section": "Quarto",
+    "text": "Quarto\nQuarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see https://quarto.org."
+  },
+  {
+    "objectID": "slides.html#running-code",
+    "href": "slides.html#running-code",
+    "title": "Análisis del gasto en defensa",
+    "section": "Running Code",
+    "text": "Running Code\nWhen you click the Render button a document will be generated that includes both content and the output of embedded code. You can embed code like this:\n\n\n[1] 2\n\n\nYou can add options to executable code like this\n\n\n[1] 4\n\n\nThe echo: false option disables the printing of code (only output is displayed)."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES",
+    "section": "",
+    "text": "HAY QUE CCAMBIARLO\nYou can add options to executable code like this\n\n\n[1] 4\n\n\nThe echo: false option disables the printing of code (only output is displayed)."
+  },
+  {
+    "objectID": "index.html#bienvenidos",
+    "href": "index.html#bienvenidos",
+    "title": "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES",
+    "section": "",
+    "text": "HAY QUE CCAMBIARLO\nYou can add options to executable code like this\n\n\n[1] 4\n\n\nThe echo: false option disables the printing of code (only output is displayed)."
+  },
+  {
+    "objectID": "slides.html#índice",
+    "href": "slides.html#índice",
+    "title": "Análisis del gasto en defensa",
+    "section": "Índice",
+    "text": "Índice\nQuarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see https://quarto.org."
+  },
+  {
+    "objectID": "slides.html#introducción",
+    "href": "slides.html#introducción",
+    "title": "Análisis del gasto en defensa",
+    "section": "1. INTRODUCCIÓN",
+    "text": "1. INTRODUCCIÓN\nWhen you click the Render button a document will be generated that includes both content and the output of embedded code. You can embed code like this:\n\n\n[1] 2\n\n\nYou can add options to executable code like this\n\n\n[1] 4\n\n\nThe echo: false option disables the printing of code (only output is displayed)."
+  },
+  {
+    "objectID": "slides.html#section",
+    "href": "slides.html#section",
+    "title": "Análisis del gasto en defensa",
+    "section": "2.",
+    "text": "2."
+  },
+  {
+    "objectID": "slides.html#mapa-de-coropletas-evolución-del-gasto-en-defensa-de-la-unión-europea",
+    "href": "slides.html#mapa-de-coropletas-evolución-del-gasto-en-defensa-de-la-unión-europea",
+    "title": "Análisis del gasto en defensa",
+    "section": "3. MAPA DE COROPLETAS EVOLUCIÓN DEL GASTO EN DEFENSA DE LA UNIÓN EUROPEA",
+    "text": "3. MAPA DE COROPLETAS EVOLUCIÓN DEL GASTO EN DEFENSA DE LA UNIÓN EUROPEA\nComparación del 2000, 2019, 2024"
+  },
+  {
+    "objectID": "iker.html",
+    "href": "iker.html",
+    "title": "Gasto defensa",
+    "section": "",
+    "text": "Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see https://quarto.org."
+  },
+  {
+    "objectID": "iker.html#quarto",
+    "href": "iker.html#quarto",
+    "title": "Gasto defensa",
+    "section": "",
+    "text": "Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see https://quarto.org."
+  },
+  {
+    "objectID": "iker.html#gasto-segun-tipo-de-partida",
+    "href": "iker.html#gasto-segun-tipo-de-partida",
+    "title": "Gasto defensa",
+    "section": "Gasto segun tipo de partida",
+    "text": "Gasto segun tipo de partida\nAnalizamos cómo se distribuyen los contratos según su naturaleza y las diferencias entre el importe estimado y el adjudicado.\n\n\n\n\nCódigo\ncontratos_anuales &lt;- contratos |&gt; \n  summarise(n = n(), .by = c(anyo, tipo))\n\np1 &lt;- contratos_anuales |&gt; \n  ggplot(aes(anyo, n, color = tipo, group = tipo)) + \n  geom_line(linewidth = 1) +\n  labs(title = \"Evolución anual de los contratos\",\n       x = NULL,\n       y = \"Número de contratos\") +\n  scale_color_viridis_d() +\n  theme_minimal() \np1\n\n\n\n\n\n\n\n\n\n\n\n\nCódigo\ncontratos_diferencia &lt;-  contratos |&gt; \n  summarise(media = mean(diferencia, na.rm = TRUE), .by = tipo)\n\np2.1 &lt;- contratos_diferencia |&gt; \n  ggplot(aes(tipo, -media, fill = tipo)) + \n  geom_col(width = 0.6) +\n  labs(title = \"Diferencia media por tipo de contrato\",\n       x = NULL,\n       y = \"Diferencia media\") +\n  scale_y_continuous(labels = scales::label_number(big.mark = \",\")) +\n  scale_fill_viridis_d() +\n  theme_minimal() +\n  theme(\n    legend.position = \"none\",\n    plot.title = element_text(face = \"bold\"),\n    panel.grid.minor = element_blank()\n  )\n\ncontratos_porcentaje &lt;-  contratos |&gt; \n  summarise(media = mean(porcentaje, na.rm = TRUE), .by = tipo)\n\np2.2 &lt;- contratos_porcentaje |&gt; \n  ggplot(aes(tipo, -media, fill = tipo)) + \n  geom_col(width = 0.6) +\n  labs(title = \"Diferencia porcentual por tipo de contrato\",\n       x = NULL,\n       y = \"Diferencia porcentual\") +\n  scale_y_continuous(labels = scales::label_number(big.mark = \",\")) +\n  scale_fill_viridis_d() +\n  theme_minimal() +\n  theme(\n    legend.position = \"none\",\n    plot.title = element_text(face = \"bold\"),\n    panel.grid.minor = element_blank()\n  )\n\np2.1 / p2.2"
+  },
+  {
+    "objectID": "iker.html#gasto-segun-actividad-de-organismo-publico",
+    "href": "iker.html#gasto-segun-actividad-de-organismo-publico",
+    "title": "Gasto defensa",
+    "section": "Gasto segun actividad de organismo publico",
+    "text": "Gasto segun actividad de organismo publico\nClasificamos los contratos según la actividad del organismo público que los realiza para identificar qué sectores concentran más contrataciones y mayores diferencias de importe.\n\n\n\n\nCódigo\ncontratos_anuales &lt;- contratos |&gt; \n  summarise(n = n(), .by = actividad) |&gt; \n  mutate(actividad = forcats::fct_lump_n(actividad, n = 6, w = n)) |&gt; \n  drop_na(actividad) \n\np3 &lt;- contratos_anuales |&gt; \n  summarise(n = sum(n), .by = actividad) |&gt; \n  ggplot(aes(x = \"\", y = n, fill = actividad)) +\n  geom_col(width = 1, color = \"white\") +\n  coord_polar(\"y\") +\n  labs(title = \"Distribución de contratos por actividad\",\n       x = NULL, y = NULL, fill = NULL) +\n  scale_fill_viridis_d() +\n  theme_void() +\n  theme(\n    plot.title = element_text(hjust = 0.5, face = \"bold\"),\n    legend.position = \"right\"\n  )\n\np3\n\n\n\n\n\n\n\n\n\n\n\n\nCódigo\ncontratos_diferencia &lt;-  contratos |&gt; \n  summarise(media = mean(diferencia, na.rm = TRUE), .by = actividad) |&gt; \n  filter(abs(media) &gt; 500000)\n\np4.1 &lt;- contratos_diferencia |&gt; \n  ggplot(aes(actividad, -media, fill = actividad)) + \n  geom_col(width = 0.6) +\n  labs(title = \"Diferencia media por actividad de contrato\",\n       x = NULL,\n       y = \"Diferencia media\") +\n  scale_y_continuous(labels = scales::label_number(big.mark = \",\")) +\n  scale_fill_viridis_d() +\n  theme_minimal() +\n  theme(\n    legend.position = \"none\",\n    plot.title = element_text(face = \"bold\"),\n    panel.grid.minor = element_blank()\n  )\n\ncontratos_porcentaje &lt;-  contratos |&gt; \n  summarise(media = mean(porcentaje, na.rm = TRUE), .by = actividad) |&gt; \n  filter(actividad %in% c(\"Airport-related activities\", \"Defence\", \"Economic affairs\", \"Health\", \"Public order and safety\"))\n\np4.2 &lt;- contratos_porcentaje |&gt; \n  ggplot(aes(actividad, -media, fill = actividad)) + \n  geom_col(width = 0.6) +\n  labs(title = \"Diferencia porcentual por actividad de gobierno\",\n       x = NULL,\n       y = \"Diferencia porcentual\") +\n  scale_y_continuous(labels = scales::label_number(big.mark = \",\")) +\n  scale_fill_viridis_d() +\n  theme_minimal() +\n  theme(\n    legend.position = \"none\",\n    plot.title = element_text(face = \"bold\"),\n    panel.grid.minor = element_blank()\n  )\n\np4.1 / p4.2"
+  },
+  {
+    "objectID": "slides.html#como-ha-ido-evolucionando-el-gasto-en-defensa-en-los-diferentes-países",
+    "href": "slides.html#como-ha-ido-evolucionando-el-gasto-en-defensa-en-los-diferentes-países",
+    "title": "Análisis del gasto en defensa",
+    "section": "4. COMO HA IDO EVOLUCIONANDO EL GASTO EN DEFENSA EN LOS DIFERENTES PAÍSES",
+    "text": "4. COMO HA IDO EVOLUCIONANDO EL GASTO EN DEFENSA EN LOS DIFERENTES PAÍSES"
+  },
+  {
+    "objectID": "sofia.html",
+    "href": "sofia.html",
+    "title": "Gasto en defensa",
+    "section": "",
+    "text": "Código\nlibrary(tidyverse)\nlibrary(eurostat)\nlibrary(rio)\nlibrary(sf)\nlibrary(giscoR)\nlibrary(patchwork)"
+  },
+  {
+    "objectID": "sofia.html#mapa-de-coropletas-en-la-ue",
+    "href": "sofia.html#mapa-de-coropletas-en-la-ue",
+    "title": "Gasto en defensa",
+    "section": "Mapa de coropletas en la UE",
+    "text": "Mapa de coropletas en la UE\nEl gasto público en defensa constituye una de las principales partidas presupuestarias relacionadas con la seguridad y la política exterior de los Estados. Su evolución nos va a permitir analizar las diferencias entre países y observar cómo han cambiado sus prioridades presupuestarias a lo largo del tiempo.\nA continuación, se presenta una comparación geográfica en la UE del gasto en defensa como porcentaje del PIB en tres años: 2000, 2019 y 2024. Tomamos el año 2019 como referencia de antes de la guerra de Ucranía (y el Covid).\n\n\nCódigo\ndf_original &lt;- import(\"datos/brutos/gasto_defensa_eurostat.csv\")\n\n#arreglo mis datos \n##2024\ndf_defensa_pc_pib &lt;- df_original |&gt;\n  filter(time == as.Date(\"2024-01-01\"))\n\ndf_defensa_mapa &lt;- df_defensa_pc_pib |&gt;\n  filter(\n    !startsWith(geo, \"EU\"),\n    !startsWith(geo, \"EA\") )\n\n##2000\ndf_defensa_pc_pib_2000 &lt;- df_original |&gt;\n  filter(time == as.Date(\"2000-01-01\"))\n\ndf_defensa_mapa_2000 &lt;- df_defensa_pc_pib_2000 |&gt;\n  filter(\n    !startsWith(geo, \"EU\"),\n    !startsWith(geo, \"EA\") )\n##2019\ndf_defensa_pc_pib_2019 &lt;- df_original |&gt;\n  filter(time == as.Date(\"2019-01-01\"))\n\ndf_defensa_mapa_2019 &lt;- df_defensa_pc_pib_2019 |&gt;\n  filter(\n    !startsWith(geo, \"EU\"),\n    !startsWith(geo, \"EA\"))\n\n#DESCARGAMOS LAS GEOMETRÍAS DE EUROPA\n#Con giscorR\nmapa_europa &lt;- gisco_get_countries(year= \"2024\", \n                                   resolution= \"20\", \n                                   epsg= \"4326\") |&gt; \n  filter(EU_STAT== \"T\")\n\n# UNIMOS CON EL MAPA 2024\n\nmapa_defensa &lt;- mapa_europa |&gt;\n  left_join(df_defensa_mapa, by = c(\"CNTR_ID\" = \"geo\"))\n\n# 2019\nmapa_defensa_2019 &lt;- mapa_europa |&gt;\n  left_join(df_defensa_mapa_2019, by = c(\"CNTR_ID\" = \"geo\"))\n\n# 2000\nmapa_defensa_2000 &lt;- mapa_europa |&gt;\n  left_join(df_defensa_mapa_2000, by = c(\"CNTR_ID\" = \"geo\"))\n\n# HACEMOS MAPAS\n#2024\nmapa_gasto_defensa_2024 &lt;- mapa_defensa |&gt;\n  ggplot() +\n  geom_sf(aes(fill = values), linewidth = 0.2) +\n  labs(title = \"Año 2024\") +\n  coord_sf(\n    xlim = c(-25, 45),\n    ylim = c(34, 72),\n    expand = FALSE\n  ) +\n  theme_minimal() +\n  theme(\n    plot.caption = element_text(hjust = 1),\n    axis.text = element_blank(),\n    axis.title = element_blank(),\n    axis.ticks = element_blank()\n  )\n\n# MAPA 2019\nmapa_gasto_defensa_2019 &lt;- mapa_defensa_2019 |&gt;\n  ggplot() +\n  geom_sf(aes(fill = values), linewidth = 0.2) +\n  labs(title = \"Año 2019\") +\n  coord_sf(\n    xlim = c(-25, 45),\n    ylim = c(34, 72),\n    expand = FALSE\n  ) +\n  theme_minimal() +\n  theme(\n    plot.caption = element_text(hjust = 1),\n    axis.text = element_blank(),\n    axis.title = element_blank(),\n    axis.ticks = element_blank()\n  )\n\n# MAPA 2000\nmapa_gasto_defensa_2000 &lt;- mapa_defensa_2000 |&gt;\n  ggplot() +\n  geom_sf(aes(fill = values), linewidth = 0.2) +\n  labs(title = \"Año 2000\") +\n  coord_sf(\n    xlim = c(-25, 45),\n    ylim = c(34, 72),\n    expand = FALSE\n  ) +\n  theme_minimal() +\n  theme(\n    plot.caption = element_text(hjust = 1),\n    axis.text = element_blank(),\n    axis.title = element_blank(),\n    axis.ticks = element_blank()\n  )\n\n# ESCALA COMÚN\nescala_defensa &lt;- function() {\n  scale_fill_gradientn(\n    colours = c(\n      \"#DCEAF7\",\n      \"#A6C8E5\",\n      \"#6B9BCB\",\n      \"#08306B\"\n    ),\n    values = c(0, 0.25, 0.45, 1),\n    limits = c(0, 4),\n    breaks = seq(0, 4, by = 0.5),\n    name = \"% del PIB\",\n    oob = scales::squish\n  )\n}\n\nmapa_gasto_defensa_2000 &lt;-\n  mapa_gasto_defensa_2000 +\n  escala_defensa()\n\nmapa_gasto_defensa_2019 &lt;-\n  mapa_gasto_defensa_2019 +\n  escala_defensa()\n\nmapa_gasto_defensa_2024 &lt;-\n  mapa_gasto_defensa_2024 +\n  escala_defensa()\n\n# SEÑALAMOS PAÍSES\n\nmapa_gasto_defensa_2024 &lt;- mapa_gasto_defensa_2024 +\n  annotate(\"text\", x = 31.5, y = 58.7, label = \"* EST\", colour = \"red\", size = 2.5) +\n  annotate(\"text\", x = 28.6, y = 56.9, label = \"* LVA\", colour = \"red\", size = 2.5) +\n  annotate(\"text\", x = 28.0, y = 55.2, label = \"* LTU\", colour = \"red\", size = 2.5) +\n  annotate(\"text\", x = 26.0, y = 52.0, label = \"* POL\", colour = \"red\", size = 2.5) +\n  annotate(\"text\", x = 28.5, y = 42.7, label = \"* BGR\", colour = \"red\", size = 2.5)\n\n#UNIMOS LOS TRES MAPAS\nmapas_2000_2019_2024 &lt;- mapa_gasto_defensa_2000 +\n  mapa_gasto_defensa_2019 +\n  mapa_gasto_defensa_2024 +\n  plot_layout(ncol = 3, guides = \"collect\") &\n  theme(\n    panel.grid = element_blank(),\n    panel.background = element_blank(),\n    legend.position = \"right\"\n  )\n\nmapas_2000_2019_2024 &lt;- mapas_2000_2019_2024 +\nplot_annotation(\n    title = \"Evolución del gasto público en defensa en la Unión Europea\",\n    subtitle = \"Gasto en defensa como porcentaje del PIB\",\n    caption = \"Fuente: Elaboración propia a partir de datos de Eurostat (gov_10a_exp).\" )\n\nmapas_2000_2019_2024\n\n\n\n\n\n\n\n\n\nLa evolución del gasto público en defensa entre 2010 y 2024 muestra diferencias importantes entre los países europeos. Estas divergencias reflejan distintas prioridades presupuestarias y diferentes niveles de esfuerzo económico destinados a la defensa.\nEn primer lugar, se observa que los países del este y noreste de Europa, como Estonia, Letonia, Lituania y Polonia, presentan niveles de gasto en defensa relativamente elevados en comparación con otros Estados europeos. En 2024, Estonia destinó un 3,7 % de su PIB a defensa, seguida de Polonia, con un 2,9 %, Letonia, con un 2,7 %, y Lituania, con un 2,6 %. Esta situación está relacionada con su preocupación por la seguridad regional y su proximidad geográfica a Rusia."
+  }
+]
