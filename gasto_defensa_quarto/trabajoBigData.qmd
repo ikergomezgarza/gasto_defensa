@@ -56,7 +56,7 @@ Guardamos los datos originales en `datos/` y los datos ya limpios aparte, para n
 
 
 ```{r}
-
+#| include: false
 # Mapas del mundo
 datos_mundo <- import("../datos/procesados/datos_mundo.csv")
 geo_mundo <- rnaturalearth::ne_countries() |>
@@ -549,7 +549,7 @@ p4.1 / p4.2
 :::
 ::::
 
-### [COMPLETAR: título de la parte del compañero/a]
+## [COMPLETAR: título de la parte del compañero/a]
 
 [COMPLETAR: texto y gráficos]
 
