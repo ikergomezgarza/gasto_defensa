@@ -22,4 +22,12 @@ about:
 
 
 ## BIENVENIDOS
-HAY QUE CCAMBIARLO
+Bienvenidos a nuestro proyecto de análisis económico del sector de la defensa, en el que estudiamos la evolución del gasto militar y su creciente relevancia en el contexto económico y geopolítico actual.
+
+A través de diferentes enfoques, exploramos cómo se distribuye el gasto en defensa entre países, cómo ha evolucionado a lo largo del tiempo, en qué se emplean los recursos públicos y qué repercusiones tiene este sector en los mercados financieros.
+
+El proyecto se estructura en tres perspectivas complementarias: el análisis del gasto público y las diferencias entre países europeos, el estudio de la evolución del sector de defensa en los mercados bursátiles y el análisis del gasto militar a escala mundial.
+
+Nuestro objetivo es ofrecer una visión amplia del sector, combinando herramientas de análisis económico y visualización de datos aprendidas en clase para comprender mejor su evolución, sus tendencias y su importancia en la economía actual.
+
+**¡Esperamos que disfrutéis del recorrido!**
