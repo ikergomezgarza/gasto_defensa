@@ -191,7 +191,50 @@ htmltools::img(src = base64enc::dataURI(file = ruta, mime = "image/gif"),
 
 Este tipo de gráfico animado, conocido como *bar chart race*, se ha popularizado en redes sociales por lo visual que es. Aquí compiten los países que más han gastado en defensa a lo largo de los años.
 
-<!-- PENDIENTE: pegar aquí el código de la carrera. En iker.qmd estaba repetido el del mapa animado. -->
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+datos_rank <- datos_mundo |>
+  select(Country, year, US_Mill, iso3c) |>
+  mutate(year = as.integer(year),
+         US_Mill = as.numeric(US_Mill)) |>
+  mutate(iso2 = countrycode(iso3c, origin = "iso3c", destination = "iso2c")) |> 
+  filter(!is.na(US_Mill)) |>
+  group_by(year) |>
+  mutate(rank = rank(-US_Mill, ties.method = "first")) |>
+  mutate(etiqueta = factor(format(round(US_Mill), big.mark = ",", trim = TRUE))) |> 
+  filter(rank <= 10) |>
+  ungroup()
+
+# 2. Gráfico
+p <- ggplot(datos_rank, aes(x = rank, y = US_Mill, group = Country, fill = US_Mill)) +
+  geom_col(width = 0.9) +
+  geom_flag(aes(y = -40000, image = iso2), size = 0.07) +
+  geom_text(aes(label = etiqueta), hjust = -0.1) +
+  scale_fill_gradient(low = "#DCEAF7",
+                      high = "#08306B",
+                      limits = c(0, 300000),
+                      oob = scales::squish,
+                      name = "Millones de US$",
+                      labels = scales::comma,
+                      na.value = "grey85") +
+  coord_flip(clip = "off") +
+  scale_x_reverse() +
+  labs(title = "Año: {closest_state}", x = NULL, y = "Millones de US$") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none",
+        axis.text.y = element_blank(),
+        axis.ticks.y = element_blank(),
+        plot.margin = margin(10, 80, 10, 100)) +
+  transition_states(year, transition_length = 4, state_length = 1) +
+  ease_aes("cubic-in-out")
+
+# 3. Renderizar y guardar
+animate(p, nframes = 300, fps = 20, width = 900, height = 550,
+        renderer = gifski_renderer())
+
+```
 
 ```{r}
 #| echo: false
