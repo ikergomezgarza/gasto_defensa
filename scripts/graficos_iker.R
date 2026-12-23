@@ -9,6 +9,7 @@ library(patchwork)
 library(sf) 
 library(htmlwidgets)
 library(plotly)
+library(tmlwidgets)
 
 
 # Race to win ----
@@ -215,6 +216,8 @@ p_es_dif <- sankeyNetwork(Links = links, Nodes = nodes,
                           colourScale = colores,
                           sinksRight = FALSE)
 p_es_dif
+
+saveWidget(p_es_dif, "./plots/sankey_dif_es.html", selfcontained = TRUE)
 
 
 # saveWidget(p, file=paste0( getwd(), "/HtmlWidget/sankeyBasic1.html"))

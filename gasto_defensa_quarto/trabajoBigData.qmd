@@ -1306,7 +1306,7 @@ Desde la invasión rusa de Ucrania en 2022, los países vecinos han aumentado co
 
 ## Bibliografía
 
-- Eurostat (2026). *General government expenditure by function (COFOG)* (`gov_10a_exp`). <https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table>. Datos descargados el [fecha].
-- SIPRI (2026). *SIPRI Military Expenditure Database, 1949-2025*. <https://www.sipri.org/databases/milex>. Datos descargados el [fecha].
-- Unión Europea (2026). *TED (Tenders Electronic Daily)*. <https://ted.europa.eu>. Datos descargados el [fecha].
+- Eurostat (2026). *General government expenditure by function (COFOG)* (`gov_10a_exp`). <https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table>. Datos descargados el [10/12/2026].
+- SIPRI (2026). *SIPRI Military Expenditure Database, 1949-2025*. <https://www.sipri.org/databases/milex>. Datos descargados el [10/12/2026].
+- Unión Europea (2026). *TED (Tenders Electronic Daily)*. <https://ted.europa.eu>. Datos descargados el [10/12/2026].
 - Investing.com (2026). *Cotizaciones históricas del sector defensa europeo y tipos de cambio EUR*. [https://es.investing.com](https://es.investing.com).
