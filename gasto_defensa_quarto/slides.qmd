@@ -24,11 +24,12 @@ execute:
 El sector de la defensa ha ganado protagonismo en la economía internacional ante el aumento de las tensiones geopolíticas.
 
 En este trabajo analizamos su evolución desde tres perspectivas:
+
 - **Gasto militar**: evolución y diferencias entre países.
 
 - **Economía pública**: distribución y destino de los recursos.
 
-- **Mercados financieros**: evolución bursátil de las empresas del sector.
+- **Mercados financieros**: evolución bursátil de las empresas del sector
 
 
 
@@ -337,6 +338,7 @@ gr_evolucion_gasto_defensa
 
                     
 ```
+
 ## 5. EVOLUCIÓN BURSÁTIL DEL SECTOR DEFENSA EUROPEO
 
 Analizamos el comportamiento en bolsa (2020–2026) de siete compañías clave de defensa en Europa:
@@ -633,3 +635,4 @@ animate(
 )
 
 ```
+

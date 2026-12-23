@@ -15,207 +15,550 @@ date: today
 lang: es
 ---
 
-```{=html}
-<!-- esto es un ejemplo: cambiadlo por vuestro trabajo, pero mantened la estructura:
-     resumen, introducción, datos, resultados, conclusiones y bibliografía -->
+
+```{r}
+#| include: false
+library(tidyverse)
+library(gganimate) #install.packages("gganimate")
+library(rio)
+library(scales)
+library(countrycode)
+library(ggimage) #install.packages("ggimage")
+library(networkD3)
+library(patchwork)
+library(sf) 
+library(htmlwidgets)
+library(plotly)
 ```
 
 ## Resumen
 
-Se compara la edad a la que los jóvenes se van de casa de sus padres en los países europeos y se mira si tiene que ver con lo que les cuesta la vivienda. Con datos de Eurostat de 2024, los jóvenes españoles se van de casa con 30 años, 8 más que los suecos. Pero, en los países donde se van más tarde hay **menos** jóvenes que gasten más del 40 % de su renta en vivienda: claro, el que sigue en casa de sus padres no paga alquiler.
+Se analiza el gasto en defensa de los países del mundo, en dólares y en porcentaje del PIB, y cómo ha cambiado con el tiempo. Después se compara el reparto del gasto público de España con la media de la Unión Europea y se estudian los contratos públicos europeos según su tipo y la actividad del organismo que contrata.
+
+[COMPLETAR: una o dos frases con el resultado principal y alguna cifra.]
 
 ## Introducción
 
-Los jóvenes españoles se van de casa muy tarde, y muchas veces se dice que la culpa es de lo cara que está la vivienda. Las preguntas de este trabajo son dos:
+El gasto en defensa es un tema muy debatido desde la guerra de Ucrania, que ha llevado a los países europeos a plantearse aumentar su gasto militar. Este trabajo quiere responder a estas preguntas:
 
-1.  ¿A qué edad se van de casa los jóvenes en cada país europeo?
-2.  ¿En los países donde se van más tarde tienen los jóvenes más problemas para pagar la vivienda?
-
-::: callout-tip
-## Las preguntas
-
-Mejor una o dos preguntas concretas, que se puedan contestar con datos, que un tema muy general ("los jóvenes y la vivienda").
-:::
+1. ¿Qué países gastan más en defensa, en total y en relación con su PIB?
+2. ¿Cómo reparte España su gasto público en comparación con la media de la UE?
+3. ¿En qué se gasta el dinero en los contratos públicos europeos?
 
 ## Datos
+Hemos usado tres fuentes:
 
-Se usan tres tablas de [Eurostat](https://ec.europa.eu/eurostat):
+- **Eurostat:** el gasto público de cada país y el gasto en defensa, de la tabla `gov_10a_exp`. <https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table>
+- **SIPRI:** el gasto militar de los países del mundo, del archivo `SIPRI-Milex-data-1949-2025_v1.2.xlsx`. Usamos el gasto en dólares y en porcentaje del PIB. <https://www.sipri.org/databases/milex>
+- **TED (Unión Europea):** los contratos de defensa, descargados desde la web porque no tiene API. Miramos sobre todo el país, el tipo de contrato, el precio estimado y el precio final. <https://ted.europa.eu>
 
-- [`yth_demo_030`](https://ec.europa.eu/eurostat/databrowser/view/yth_demo_030/default/table): la edad media a la que los jóvenes se van de casa de sus padres, por sexo (Eurostat, 2026a);
-- [`ilc_lvho07a`](https://ec.europa.eu/eurostat/databrowser/view/ilc_lvho07a/default/table): el % de jóvenes de 16 a 29 años que viven en hogares que gastan más del 40 % de su renta en vivienda, lo que Eurostat llama "sobrecarga por los gastos de vivienda" (Eurostat, 2026b);
-- [`prc_ppp_ind`](https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind/default/table): el nivel de precios de la vivienda (con el agua, la luz y el gas) de cada país, con la media de la UE igual a 100 (Eurostat, 2026c).
+Guardamos los datos originales en `datos/` y los datos ya limpios aparte, para no perder los originales. 
 
-Se descargaron con el paquete `eurostat` (Lahti et al., 2017) y se guardó una copia en la carpeta `datos/`, para que la web no dependa de la conexión con Eurostat[^1].
-
-[^1]: El script con el que se descargaron está en `datos/00_descargar_datos.R`.
-
-::: column-margin
-Los datos, ya descargados, en la carpeta `datos/`.
-:::
 
 ```{r}
-2+2
+#| include: false
+# Mapas del mundo
+datos_mundo <- import("../datos/procesados/datos_mundo.csv")
+geo_mundo <- rnaturalearth::ne_countries() |>
+  select(adm0_a3)
+
+# Sankey
+gasto_publico <- import("../datos/procesados/gasto_ue.csv")
+gasto_defensa <- import("../datos/procesados/defensa_ue.csv")
 ```
 
 ## Resultados
 
-### ¿A qué edad se van de casa?
+### El gasto en defensa en el mundo
 
+El primer mapa muestra el gasto total en defensa de cada país en dólares, por lo que las economías más grandes tienden a aparecer más oscuras. El segundo lo expresa en porcentaje del PIB, lo que permite ver qué países hacen un mayor esfuerzo en relación con su economía.
+
+:::: {.columns}
+::: {.column width="50%"}
 ```{r}
-2+2
-```
+datos <- datos_mundo |>
+  mutate(year = as.integer(year)) |>
+  filter(year == 2025) |>
+  mutate(US_Mill = as.numeric(US_Mill)) |>
+  filter(!is.na(US_Mill)) |>
+  select(iso3c, US_Mill, Country)
 
-Las diferencias son grandes (@fig-edad): en Finlandia, Dinamarca y Suecia los jóvenes se van de casa con unos 22 años; en Croacia, Eslovaquia, Grecia o Italia, con más de 30. En España, con [ años]{.subrayado-naranjita}.
+df <- geo_mundo |>
+  left_join(datos, by = c("adm0_a3" = "iso3c"))
 
-### ¿Tiene que ver con la vivienda?
 
-Se puede ver con un gráfico y con una tabla (en pestañas).
+mapa_interactivo_gasto <- plot_ly(type = "choropleth", 
+                                  locations = df$Country,
+                                  locationmode = "country names",
+                                  z = df$US_Mill,
+                                  colorscale = list(c(0, "#DCEAF7"),   
+                                                    c(1, "#08306B")),  
+                                  zmin = 0,                            
+                                  zmax = 300000) |>
+  colorbar(title = "Millones de US$", tickformat = ",", x = 0.5, xanchor = "center",
+           y = -0.05, len = 0.6, thickness = 12) |> 
+  layout(title = "Gasto militar en el mundo<br><sup>Millones de dólares corrientes. Año 2025</sup>",
+         margin = list(l = 0, r = 0, t = 50, b = 0),
+         annotations = list(text = "Fuente: SIPRI",
+                       x = 1, y = -0.08,
+                       xref = "paper", yref = "paper",
+                       showarrow = FALSE))
 
-::: panel-tabset
-## Gráfico
+mapa_interactivo_gasto
 
-```{r}
-2+2
-```
-
-[Fuente: Eurostat (yth_demo_030 e ilc_lvho07a)]{.fuente}
-
-## Interactivo
-
-Con `plotly::ggplotly()` un gráfico de ggplot se vuelve interactivo (pasa el ratón por encima de los puntos).
-
-```{r}
-2+2
-```
-:::
-
-Se esperaba que donde los jóvenes se van más tarde hubiese más jóvenes con problemas para pagar la vivienda, pero no (@fig-vivienda y @tbl-vivienda): en Dinamarca o Noruega, donde se van muy pronto, muchos jóvenes gastan más del 40 % de su renta en vivienda; en España, solo el 
-::: callout-note
-## cuidado!!!
-
-La sobrecarga de los jóvenes españoles es baja porque no se han ido de casa. Con estos datos no se puede saber si se quedan en casa porque la vivienda es cara; para eso habría que mirar, por ejemplo, el precio de los alquileres.
-:::
-
-### Un modelo de regresión
-
-La recta del @fig-vivienda es una regresión lineal:  Pero la sobrecarga no mide lo cara que es la vivienda, así que se añade el nivel de precios de la vivienda de cada país. Y como los datos están también por sexo, en un tercer modelo se añade una variable *dummy* (vale 1 para las mujeres y 0 para los hombres):
-
-```{r}
-2+2
-```
-
-Con `modelsummary::modelsummary()` salen los tres modelos en una tabla, como en los artículos:
-
-```{r}
-2+2
-```
-
-En la @tbl-modelo:
-
-- Parece que donde hay más jóvenes con sobrecarga, los jóvenes se van de casa antes. Pero podría ser al revés: los que ya se han ido de casa son los que pagan alquiler o hipoteca, así que la sobrecarga sería más una consecuencia de irse de casa que una causa. En España casi todos siguen en casa de sus padres y, por eso, casi ninguno tendría ese gasto.
-- El nivel de precios también tiene signo negativo: parece que donde la vivienda es más cara (los países nórdicos), los jóvenes se van **antes**. Podría ser porque el índice mide lo cara que es la vivienda, pero no la compara con lo que se gana: en los países ricos la vivienda es cara, pero los sueldos también son altos. Seguramente el índice está recogiendo sobre todo lo rico que es cada país; habría que comparar los precios con la renta. 1)` años antes que los hombres. Podría tener que ver con que se emparejan antes, y muchas veces con hombres algo mayores.
-- El R² pasa de
-::: callout-note
-## cuidado!!!
-
-Que haya relación no quiere decir que una cosa cause la otra. Además, en el modelo 3 cada país sale dos veces (hombres y mujeres), así que las observaciones no son independientes: en un trabajo de verdad habría que tenerlo en cuenta.
-:::
-
-### La evolución en España
-
-```{r}
-2+2
-```
-
-En España la edad de emancipación bajó hasta 2008 y, desde la crisis, no ha dejado de subir: ya llega a los 30 años (@fig-evolucion).
-
-### España: la edad de emancipación y la vivienda, año a año
-
-Por último, los dos datos en el mismo gráfico, pero solo para España: cada punto es un año y la línea los une en orden.
-
-```{r}
-2+2
-```
-
-::: callout-tip
-## `geom_path()` vs `geom_line()`
-
-`geom_line()` une los puntos por orden de x; `geom_path()`, en el orden de las filas. Por eso antes se ordena por año con `arrange(year)`.
-:::
-
-En el @fig-espana se ve lo mismo que entre países, pero a lo largo del tiempo: hasta 2008 (el *boom*) los jóvenes se iban de casa algo antes y cada vez más gastaban mucho en vivienda; desde 2014 se van cada vez más tarde y la sobrecarga baja.
-
-## Extra: tablas, gráficos y mapas más vistosos
-
-::: callout-note
-## Extra
-
-Esto no hace falta que esté en vuestro trabajo: son ideas por si queréis que la web sea más vistosa.
-:::
-
-### Una tabla interactiva
-
-Con `DT::datatable()` se puede ordenar la tabla por cualquier columna y buscar un país.
-
-```{r}
-2+2
-```
-
-### Una tabla con minigráficos
-
-Con el pkg `gtExtras` se puede poner un pequeño gráfico en cada fila; aquí, la evolución de la edad de emancipación desde 2010 en los 10 países donde los jóvenes se van más tarde.
-
-```{r}
-2+2
-```
-
-### Un mapa
-
-Con pestañas: el mapa de 2024 y, en la segunda, un *small multiple* (el mismo mapa para varios años, con `facet_wrap()`).
-
-::: panel-tabset
-## 2024
-
-```{r}
-2+2
-```
-
-## Varios años
-
-```{r}
-2+2
 ```
 :::
+::: {.column width="50%"}
+```{r}
+datos <- datos_mundo |>
+  mutate(year = as.integer(year)) |>
+  filter(year == 2025) |>
+  mutate(Share_GDP = round(as.numeric(Share_GDP) * 100,1)) |>
+  filter(!is.na(Share_GDP)) |>
+  select(iso3c, Share_GDP, Country)
 
-En el @fig-mapa se ve muy bien la diferencia entre el norte y el sur y el este de Europa. Y en el @fig-mapa-anyos, que en España y en Grecia cada vez se van de casa más tarde.
+df_pib <- geo_mundo |>
+  left_join(datos, by = c("adm0_a3" = "iso3c"))
+
+mapa_interactivo_PC_PIB <- plot_ly(type = "choropleth", 
+                                   locations = df_pib$Country,
+                                   locationmode = "country names",
+                                   z = df_pib$Share_GDP,
+                                   colorscale = list(c(0, "#DCEAF7"),   
+                                                     c(1, "#08306B")),  
+                                   zmin = 0,                            
+                                   zmax = 20) |>
+  colorbar(title = "Gasto % PIB", tickformat = ",", x = 0.5, xanchor = "center",
+           y = -0.05, len = 0.6, thickness = 12) |>  
+  layout(title = "Gasto militar en el mundo<br><sup>Porcentaje de PIB. Año 2025</sup>",
+         margin = list(l = 0, r = 0, t = 50, b = 0),
+         annotations = list(text = "Fuente: SIPRI",
+                            x = 1, y = -0.08,
+                            xref = "paper", yref = "paper",
+                            showarrow = FALSE))
+
+mapa_interactivo_PC_PIB
+```
+:::
+::::
+
+### La evolución en el tiempo
+
+El siguiente gráfico muestra cómo ha cambiado el gasto en defensa (% del PIB) hasta 2025. En él se pueden buscar los aumentos que suelen acompañar a los periodos de guerra o tensión internacional.
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+
+datos <- datos_mundo |>
+  mutate(year = as.integer(year)) |>
+  mutate(Share_GDP = (as.numeric(Share_GDP)) * 100) |>
+  select(iso3c, Share_GDP, year)
+
+df_pib <- geo_mundo |>
+  left_join(datos, by = c("adm0_a3" = "iso3c"))
+
+p <- df_pib |> ggplot() + 
+  geom_sf(aes(fill = Share_GDP), linewidth = 0.2) + 
+  scale_fill_gradient(low = "#DCEAF7", 
+                      high = "#08306B", 
+                      name = "% del PIB",
+                      limits = c(0, 25),
+                      na.value = "grey85") + 
+  labs(title = "Año: {closest_state}", x = NULL, y = NULL,
+       subtitle = "Porcentaje del PIB", 
+       caption = "Fuente: SIPRI") +
+  theme_minimal() + 
+  theme(plot.caption = element_text(hjust = 1)) + 
+  transition_states(year, transition_length = 4, state_length = 1) +
+  ease_aes("cubic-in-out")
+
+animate(p, nframes = 300, fps = 20, width = 900, height = 550,
+        renderer = gifski_renderer())
+```
+
+```{r}
+#| echo: false
+ruta <- "../plots/evolucion_paises.gif"
+stopifnot(file.exists(ruta))
+
+htmltools::img(src = base64enc::dataURI(file = ruta, mime = "image/gif"),
+               style = "width:100%;")
+```
+
+### La carrera del gasto en defensa
+
+Este tipo de gráfico animado, conocido como *bar chart race*, se ha popularizado en redes sociales por lo visual que es. Aquí compiten los países que más han gastado en defensa a lo largo de los años.
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-fold: true
+datos_rank <- datos_mundo |>
+  select(Country, year, US_Mill, iso3c) |>
+  mutate(year = as.integer(year),
+         US_Mill = as.numeric(US_Mill)) |>
+  mutate(iso2 = countrycode(iso3c, origin = "iso3c", destination = "iso2c")) |> 
+  filter(!is.na(US_Mill)) |>
+  group_by(year) |>
+  mutate(rank = rank(-US_Mill, ties.method = "first")) |>
+  mutate(etiqueta = factor(format(round(US_Mill), big.mark = ",", trim = TRUE))) |> 
+  filter(rank <= 10) |>
+  ungroup()
+
+# 2. Gráfico
+p <- ggplot(datos_rank, aes(x = rank, y = US_Mill, group = Country, fill = US_Mill)) +
+  geom_col(width = 0.9) +
+  geom_flag(aes(y = -40000, image = iso2), size = 0.07) +
+  geom_text(aes(label = etiqueta), hjust = -0.1) +
+  scale_fill_gradient(low = "#DCEAF7",
+                      high = "#08306B",
+                      limits = c(0, 300000),
+                      oob = scales::squish,
+                      name = "Millones de US$",
+                      labels = scales::comma,
+                      na.value = "grey85") +
+  coord_flip(clip = "off") +
+  scale_x_reverse() +
+  labs(title = "Año: {closest_state}", x = NULL, y = "Millones de US$") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none",
+        axis.text.y = element_blank(),
+        axis.ticks.y = element_blank(),
+        plot.margin = margin(10, 80, 10, 100)) +
+  transition_states(year, transition_length = 4, state_length = 1) +
+  ease_aes("cubic-in-out")
+
+# 3. Renderizar y guardar
+animate(p, nframes = 300, fps = 20, width = 900, height = 550,
+        renderer = gifski_renderer())
+
+```
+
+```{r}
+#| echo: false
+ruta <- "../plots/race_contry.gif"   
+stopifnot(file.exists(ruta))
+
+htmltools::img(src = base64enc::dataURI(file = ruta, mime = "image/gif"),
+               style = "width:100%;")
+```
+
+### ¿En qué se gasta el dinero público en España?
+
+```{r}
+nivel_1 <- c("Servicios Publicos", "Defensa", "Orden Publico", "Asuntos Economicos",
+             "Medio Ambiente", "Vivienda", "Salud", "Cultura", "Educacion",
+             "Proteccion Social")
+
+nivel_2 <- c("Funcionamiento","Servicios de defensa", "Inversiones")
+
+nivel_3 <- c("Personal", "Rentas de la propiedad", "Transferencias corrientes", "Transferencia de capital")
+
+gasto_1 <- gasto_publico |> 
+  filter(geo == "ES" & time == "2024-01-01" & cofog99 %in% nivel_1) |> 
+  mutate(PC_total = values / (sum(values)) * 100)
+
+gasto_2 <- gasto_defensa |> 
+  filter(geo == "ES" & time == "2024-01-01" & na_item %in% nivel_2 & sector == "S13") |> 
+  mutate(PC_total = values / (sum(values)))
+
+gasto_3 <- gasto_defensa |> 
+  filter(geo == "ES" & time == "2024-01-01" & na_item %in% nivel_3 & sector == "S13") |> 
+  mutate(values = values + .1) |> 
+  mutate(PC_total =  (values / (sum(values))))
+
+link_1 <- data.frame(source = "Gasto público",
+                     target = gasto_1$cofog99,
+                     value  = gasto_1$PC_total)
+
+link_2 <- data.frame(source = "Defensa",
+                     target = gasto_2$na_item,
+                     value  = gasto_2$PC_total)
+
+link_3 <- data.frame(source = "Servicios de defensa",
+                     target = gasto_3$na_item,
+                     value  = gasto_3$PC_total)
+
+links <- bind_rows(link_1, link_2, link_3)
+
+links_es <- links |> 
+  rename(value_es = value)
+
+nodes <- data.frame(
+  name = c("Gasto público",
+           nivel_1[nivel_1 %in% gasto_1$cofog99],
+           nivel_2[nivel_2 %in% gasto_2$na_item],
+           nivel_3[nivel_3 %in% gasto_3$na_item]))
+
+links$IDsource <- match(links$source, nodes$name)-1
+links$IDtarget <- match(links$target, nodes$name)-1
+
+colores <- htmlwidgets::JS('d3.scaleOrdinal()
+  .range(["#08306B", "#08519C", "#2171B5", "#4292C6", "#6BAED6", "#9ECAE1"])')
+
+p_es <- sankeyNetwork (Links = links, Nodes = nodes,
+                       Source = "IDsource", Target = "IDtarget",
+                       Value = "value", NodeID = "name", 
+                       colourScale = colores,
+                       sinksRight=FALSE)
+gasto_1 <- gasto_publico |> 
+  filter(time == "2024-01-01" & cofog99 %in% nivel_1) |> 
+  group_by(geo) |> 
+  mutate(PC_total = values / sum(values) * 100) |> 
+  ungroup() |> 
+  group_by(cofog99) |> 
+  summarise(PC_total = mean(PC_total, na.rm = TRUE))
+
+
+gasto_2 <- gasto_defensa |> 
+  filter(time == "2024-01-01" & na_item %in% nivel_2 & sector == "S13") |> 
+  group_by(geo) |> 
+  mutate(PC_total = values / sum(values)) |> 
+  ungroup() |> 
+  group_by(na_item) |> 
+  summarise(PC_total = mean(PC_total, na.rm = TRUE))
+
+
+gasto_3 <- gasto_defensa |> 
+  filter(time == "2024-01-01" & na_item %in% nivel_3 & sector == "S13") |> 
+  mutate(values = values + .1) |> 
+  group_by(geo) |> 
+  mutate(PC_total = values / sum(values)) |> 
+  ungroup() |> 
+  group_by(na_item) |> 
+  summarise(PC_total = mean(PC_total, na.rm = TRUE))
+
+link_1 <- data.frame(source = "Gasto público",
+                     target = gasto_1$cofog99,
+                     value  = gasto_1$PC_total)
+
+link_2 <- data.frame(source = "Defensa",
+                     target = gasto_2$na_item,
+                     value  = gasto_2$PC_total)
+
+link_3 <- data.frame(source = "Servicios de defensa",
+                     target = gasto_3$na_item,
+                     value  = gasto_3$PC_total)
+
+links <- bind_rows(link_1, link_2, link_3)
+
+links_eu <- links |> 
+  rename(value_eu = value)
+
+nodes <- data.frame(
+  name = c("Gasto público",
+           nivel_1[nivel_1 %in% gasto_1$cofog99],
+           nivel_2[nivel_2 %in% gasto_2$na_item],
+           nivel_3[nivel_3 %in% gasto_3$na_item]))
+           
+links$IDsource <- match(links$source, nodes$name)-1
+links$IDtarget <- match(links$target, nodes$name)-1
+
+colores <- htmlwidgets::JS('d3.scaleOrdinal()
+  .range(["#08306B", "#08519C", "#2171B5", "#4292C6", "#6BAED6", "#9ECAE1"])')
+
+p_eu <- sankeyNetwork(Links = links, Nodes = nodes,
+              Source = "IDsource", Target = "IDtarget",
+              Value = "value", NodeID = "name", 
+              colourScale = colores,
+              sinksRight=FALSE)
+```
+
+```{r}
+
+links <- links_es |> 
+  left_join(links_eu, by = c("source", "target")) |> 
+  mutate(color = ifelse(value_es < value_eu, "Menos", "Mas"))
+
+links$IDsource <- match(links$source, nodes$name)-1
+links$IDtarget <- match(links$target, nodes$name)-1
+
+# cada nodo toma el color de la rama que le llega
+nodes$group <- links$color[match(nodes$name, links$target)]
+nodes$group[is.na(nodes$group)] <- "Neutro" 
+
+colores <- htmlwidgets::JS('d3.scaleOrdinal()
+  .domain(["Menos", "Mas", "Neutro"])
+  .range(["#FF0000", "#08519C", "#999999"])')
+
+p_es_dif <- sankeyNetwork(Links = links, Nodes = nodes,
+                          Source = "IDsource", Target = "IDtarget",
+                          Value = "value_es", NodeID = "name",
+                          NodeGroup = "group",
+                          LinkGroup = "color",
+                          colourScale = colores,
+                          sinksRight = FALSE)
+p_es_dif
+```
+
+El diagrama muestra cómo distribuyó España su gasto público en 2024. El grosor de cada rama representa su peso en España. En azul aparecen las partidas a las que España dedica una proporción igual o mayor que la media de la UE, y en rojo aquellas a las que dedica una menor.
+
+### Los contratos públicos en Europa
+
+La plataforma TED de la Unión Europea recoge las licitaciones públicas y permite analizar en qué se gasta el dinero público. En las diferencias de importe, un valor negativo indica que se adjudicó por menos de lo estimado.
+
+```{r}
+contratos_ue <- import("../datos/procesados/contratos_ue.csv") 
+
+contratos <- contratos_ue |> 
+  mutate(anyo = as.integer(str_extract(`Notice publication number`, "\\d{4}(?=\\D*$)")),  
+         tipo = str_trim(str_extract(`Main nature of the contract`, "^[^,]+")),
+         actividad = str_trim(str_extract(`Activity of the contracting authority`, "^[^,]+")),
+         diferencia = `Estimated value excluding VAT` - `Value of the tender`,
+         porcentaje = (`Estimated value excluding VAT` - `Value of the tender`) / `Estimated value excluding VAT`) |> 
+  drop_na(tipo, `Estimated value excluding VAT`, `Value of the tender`) |> 
+  distinct(across(-c(`Publication date`,`Notice publication number`, `Value of the tender`, diferencia)), .keep_all = TRUE) |> 
+  filter(anyo >= 2024, diferencia < 1000000000, `Estimated value excluding VAT` > 1000) 
+  
+```
+
+#### Según el tipo de contrato
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+contratos_anuales <- contratos |> 
+  summarise(n = n(), .by = c(anyo, tipo))
+
+p1 <- contratos_anuales |> 
+  ggplot(aes(anyo, n, color = tipo, group = tipo)) + 
+  geom_line(linewidth = 1) +
+  labs(title = "Evolución anual de los contratos",
+       x = NULL,
+       y = "Número de contratos") +
+  scale_color_viridis_d() +
+  theme_minimal() 
+p1
+```
+:::
+::: {.column width="50%"}
+```{r}
+contratos_diferencia <-  contratos |> 
+  summarise(media = mean(diferencia, na.rm = TRUE), .by = tipo)
+
+p2.1 <- contratos_diferencia |> 
+  ggplot(aes(tipo, -media, fill = tipo)) + 
+  geom_col(width = 0.6) +
+  labs(title = "Diferencia media por tipo de contrato",
+       x = NULL,
+       y = "Diferencia media") +
+  scale_y_continuous(labels = scales::label_number(big.mark = ",")) +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+
+contratos_porcentaje <-  contratos |> 
+  summarise(media = mean(porcentaje, na.rm = TRUE), .by = tipo)
+
+p2.2 <- contratos_porcentaje |> 
+  ggplot(aes(tipo, -media, fill = tipo)) + 
+  geom_col(width = 0.6) +
+  labs(title = "Diferencia porcentual por tipo de contrato",
+       x = NULL,
+       y = "Diferencia porcentual") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+
+p2.1 / p2.2
+  
+```
+:::
+::::
+
+#### Según la actividad del organismo público
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+contratos_anuales <- contratos |> 
+  summarise(n = n(), .by = actividad) |> 
+  mutate(actividad = forcats::fct_lump_n(actividad, n = 6, w = n)) |> 
+  drop_na(actividad) 
+
+p3 <- contratos_anuales |> 
+  summarise(n = sum(n), .by = actividad) |> 
+  ggplot(aes(x = "", y = n, fill = actividad)) +
+  geom_col(width = 1, color = "white") +
+  coord_polar("y") +
+  labs(title = "Distribución de contratos por actividad",
+       x = NULL, y = NULL, fill = NULL) +
+  scale_fill_viridis_d() +
+  theme_void() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    legend.position = "right"
+  )
+
+p3
+```
+:::
+::: {.column width="50%"}
+```{r}
+contratos_diferencia <-  contratos |> 
+  summarise(media = mean(diferencia, na.rm = TRUE), .by = actividad) |> 
+  filter(abs(media) > 500000)
+
+p4.1 <- contratos_diferencia |> 
+  ggplot(aes(actividad, -media, fill = actividad)) + 
+  geom_col(width = 0.6) +
+  labs(title = "Diferencia media por actividad de contrato",
+       x = NULL,
+       y = "Diferencia media") +
+  scale_y_continuous(labels = scales::label_number(big.mark = ",")) +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+
+contratos_porcentaje <-  contratos |> 
+  summarise(media = mean(porcentaje, na.rm = TRUE), .by = actividad) |> 
+  filter(actividad %in% c("Airport-related activities", "Defence", "Economic affairs", "Health", "Public order and safety"))
+
+p4.2 <- contratos_porcentaje |> 
+  ggplot(aes(actividad, -media, fill = actividad)) + 
+  geom_col(width = 0.6) +
+  labs(title = "Diferencia porcentual por actividad de gobierno",
+       x = NULL,
+       y = "Diferencia porcentual") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+
+p4.1 / p4.2
+```
+:::
+::::
+
+## [COMPLETAR: título de la parte del compañero/a]
+
+[COMPLETAR: texto y gráficos]
 
 ## Conclusiones
 
-::: callout-important
-Los jóvenes españoles se van de casa con 30 años, 8 más que los suecos.
-:::
 
-- Entre países hay casi 10 años de diferencia: los nórdicos se van de casa muy pronto y los del sur y del este, muy tarde.
-- En los países donde los jóvenes se van de casa más tarde hay menos jóvenes que gasten más del 40 % de su renta en vivienda: el que no se va de casa no paga alquiler.
-- Para saber si la vivienda cara retrasa la emancipación habría que añadir datos de precios.
 
 ## Bibliografía
 
-<!-- las referencias se escriben a mano: en el texto, (Autor, año), y aquí el listado, por orden alfabético -->
-
-- Eurostat (2026a). *Estimated average age of young people leaving the parental household by sex* (`yth_demo_030`). <https://ec.europa.eu/eurostat/databrowser/view/yth_demo_030/default/table>. Datos descargados el 19 de noviembre de 2026.
-- Eurostat (2026b). *Housing cost overburden rate by age, sex and poverty status - EU-SILC survey* (`ilc_lvho07a`). <https://ec.europa.eu/eurostat/databrowser/view/ilc_lvho07a/default/table>. Datos descargados el 19 de noviembre de 2026.
-- Eurostat (2026c). *Purchasing power parities (PPPs), price level indices and real expenditures for ESA 2010 aggregates* (`prc_ppp_ind`). <https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind/default/table>. Datos descargados el 19 de noviembre de 2026.
-- Lahti, L., Huovari, J., Kainu, M. y Biecek, P. (2017). Retrieval and analysis of Eurostat open data with the eurostat package. *The R Journal*, 9(1), 385-392. <https://doi.org/10.32614/RJ-2017-019>
-
-<br>
-
-::: {.callout-note collapse="true"}
-## Información sobre la sesión (pincha para verla)
-
-```{r}
-#| label: sesion
-#| echo: false
-sessioninfo::session_info()
-```
-:::
+- Eurostat (2026). *General government expenditure by function (COFOG)* (`gov_10a_exp`). <https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table>. Datos descargados el [fecha].
+- SIPRI (2026). *SIPRI Military Expenditure Database, 1949-2025*. <https://www.sipri.org/databases/milex>. Datos descargados el [fecha].
+- Unión Europea (2026). *TED (Tenders Electronic Daily)*. <https://ted.europa.eu>. Datos descargados el [fecha].
