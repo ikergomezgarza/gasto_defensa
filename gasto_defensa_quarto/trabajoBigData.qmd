@@ -29,11 +29,14 @@ library(patchwork)
 library(sf) 
 library(htmlwidgets)
 library(plotly)
+library(giscoR)
+library(eurostat)
 ```
 
 ## Resumen
+Se analiza el gasto en defensa de los países del mundo, tanto en términos absolutos (dólares) como en relación con el PIB, prestando atención a su evolución a lo largo del tiempo. Asimismo, se compara la distribución del gasto público de España con la media de la Unión Europea y se estudia la contratación pública europea, atendiendo al tipo de contrato y a la actividad de los organismos contratantes.
 
-Se analiza el gasto en defensa de los países del mundo, en dólares y en porcentaje del PIB, y cómo ha cambiado con el tiempo. Después se compara el reparto del gasto público de España con la media de la Unión Europea y se estudian los contratos públicos europeos según su tipo y la actividad del organismo que contrata.
+El análisis se completa con un estudio específico de los países europeos, en el que se examinan las diferencias en el esfuerzo económico destinado a defensa y  su peso dentro del conjunto del gasto público. Los resultados reflejan importantes diferencias entre países, destacando Estonia, que destinó un 3,7 % de su PIB a defensa en 2024, frente a Irlanda que destinó 0,1 % del PIB en el mismo año. 
 
 [COMPLETAR: una o dos frases con el resultado principal y alguna cifra.]
 
@@ -59,8 +62,15 @@ Guardamos los datos originales en `datos/` y los datos ya limpios aparte, para n
 #| include: false
 # Mapas del mundo
 datos_mundo <- import("../datos/procesados/datos_mundo.csv")
+
 geo_mundo <- rnaturalearth::ne_countries() |>
   select(adm0_a3)
+
+#Mapa de Europa
+mapa_europa <- gisco_get_countries(year= "2024", 
+                                   resolution= "20", 
+                                   epsg= "4326") |> 
+                                filter(EU_STAT== "T")
 
 # Sankey
 gasto_publico <- import("../datos/procesados/gasto_ue.csv")
@@ -68,7 +78,7 @@ gasto_defensa <- import("../datos/procesados/defensa_ue.csv")
 ```
 
 ## Resultados
-
+## Análisis del gasto en defensa
 ### El gasto en defensa en el mundo
 
 El primer mapa muestra el gasto total en defensa de cada país en dólares, por lo que las economías más grandes tienden a aparecer más oscuras. El segundo lo expresa en porcentaje del PIB, lo que permite ver qué países hacen un mayor esfuerzo en relación con su economía.
@@ -141,8 +151,158 @@ mapa_interactivo_PC_PIB
 ```
 :::
 ::::
+### El gasto en defensa de la UE (2000, 2019, 2024) 
+A continuación, se presenta una comparación geográfica en la UE del gasto en defensa como porcentaje del PIB en tres años: 2000, 2019 y 2024. Tomamos el año 2019 como referencia de antes de la guerra de Ucranía (y el Covid). 
+```{r}
+df_original <- import("datos/brutos/gasto_defensa_eurostat.csv")
 
-### La evolución en el tiempo
+#arreglo mis datos 
+##2024
+df_defensa_pc_pib <- df_original |>
+  filter(time == as.Date("2024-01-01"))
+
+df_defensa_mapa <- df_defensa_pc_pib |>
+  filter(
+    !startsWith(geo, "EU"),
+    !startsWith(geo, "EA") )
+
+##2000
+df_defensa_pc_pib_2000 <- df_original |>
+  filter(time == as.Date("2000-01-01"))
+
+df_defensa_mapa_2000 <- df_defensa_pc_pib_2000 |>
+  filter(
+    !startsWith(geo, "EU"),
+    !startsWith(geo, "EA") )
+##2019
+df_defensa_pc_pib_2019 <- df_original |>
+  filter(time == as.Date("2019-01-01"))
+
+df_defensa_mapa_2019 <- df_defensa_pc_pib_2019 |>
+  filter(
+    !startsWith(geo, "EU"),
+    !startsWith(geo, "EA"))
+
+# UNIMOS CON EL MAPA 2024
+
+mapa_defensa <- mapa_europa |>
+  left_join(df_defensa_mapa, by = c("CNTR_ID" = "geo"))
+
+# 2019
+mapa_defensa_2019 <- mapa_europa |>
+  left_join(df_defensa_mapa_2019, by = c("CNTR_ID" = "geo"))
+
+# 2000
+mapa_defensa_2000 <- mapa_europa |>
+  left_join(df_defensa_mapa_2000, by = c("CNTR_ID" = "geo"))
+
+# HACEMOS MAPAS
+#2024
+mapa_gasto_defensa_2024 <- mapa_defensa |>
+  ggplot() +
+  geom_sf(aes(fill = values), linewidth = 0.2) +
+  labs(title = "Año 2024") +
+  coord_sf(
+    xlim = c(-25, 45),
+    ylim = c(34, 72),
+    expand = FALSE ) +
+  theme_minimal() +
+  theme(
+    plot.caption = element_text(hjust = 1),
+    axis.text = element_blank(),
+    axis.title = element_blank(),
+    axis.ticks = element_blank())
+
+# MAPA 2019
+mapa_gasto_defensa_2019 <- mapa_defensa_2019 |>
+  ggplot() +
+  geom_sf(aes(fill = values), linewidth = 0.2) +
+  labs(title = "Año 2019") +
+  coord_sf(
+    xlim = c(-25, 45),
+    ylim = c(34, 72),
+    expand = FALSE ) +
+  theme_minimal() +
+  theme(
+    plot.caption = element_text(hjust = 1),
+    axis.text = element_blank(),
+    axis.title = element_blank(),
+    axis.ticks = element_blank())
+
+# MAPA 2000
+mapa_gasto_defensa_2000 <- mapa_defensa_2000 |>
+  ggplot() +
+  geom_sf(aes(fill = values), linewidth = 0.2) +
+  labs(title = "Año 2000") +
+  coord_sf(
+    xlim = c(-25, 45),
+    ylim = c(34, 72),
+    expand = FALSE ) +
+  theme_minimal() +
+  theme(
+    plot.caption = element_text(hjust = 1),
+    axis.text = element_blank(),
+    axis.title = element_blank(),
+    axis.ticks = element_blank())
+
+# ESCALA COMÚN
+escala_defensa <- function() {
+  scale_fill_gradientn(
+    colours = c(
+      "#DCEAF7",
+      "#A6C8E5",
+      "#6B9BCB",
+      "#08306B"
+    ),
+    values = c(0, 0.25, 0.45, 1),
+    limits = c(0, 4),
+    breaks = seq(0, 4, by = 0.5),
+    name = "% del PIB",
+    oob = scales::squish)} #para que si no tiene num exacto, se acerque lo máximo al límite
+
+mapa_gasto_defensa_2000 <-
+  mapa_gasto_defensa_2000 +
+  escala_defensa()
+
+mapa_gasto_defensa_2019 <-
+  mapa_gasto_defensa_2019 +
+  escala_defensa()
+
+mapa_gasto_defensa_2024 <-
+  mapa_gasto_defensa_2024 +
+  escala_defensa()
+
+# SEÑALAMOS PAÍSES
+
+mapa_gasto_defensa_2024 <- mapa_gasto_defensa_2024 +
+  annotate("text", x = 31.5, y = 58.7, label = "* EST", colour = "red", size = 2.5) +
+  annotate("text", x = 28.6, y = 56.9, label = "* LVA", colour = "red", size = 2.5) +
+  annotate("text", x = 28.0, y = 55.2, label = "* LTU", colour = "red", size = 2.5) +
+  annotate("text", x = 26.0, y = 52.0, label = "* POL", colour = "red", size = 2.5) +
+  annotate("text", x = 28.5, y = 42.7, label = "* BGR", colour = "red", size = 2.5)
+
+#UNIMOS LOS TRES MAPAS
+mapas_2000_2019_2024 <- mapa_gasto_defensa_2000 +
+  mapa_gasto_defensa_2019 +
+  mapa_gasto_defensa_2024 +
+  plot_layout(ncol = 3, guides = "collect") &
+  theme(
+    panel.grid = element_blank(),
+    panel.background = element_blank(),
+    legend.position = "right" )
+
+mapas_2000_2019_2024 <- mapas_2000_2019_2024 +
+plot_annotation(
+    title = "Evolución del gasto público en defensa en la Unión Europea",
+    subtitle = "Gasto en defensa como porcentaje del PIB",
+    caption = "Fuente: Elaboración propia a partir de datos de Eurostat (gov_10a_exp)." )
+
+mapas_2000_2019_2024
+
+```
+
+
+### La evolución en el tiempo en el mundo
 
 El siguiente gráfico muestra cómo ha cambiado el gasto en defensa (% del PIB) hasta 2025. En él se pueden buscar los aumentos que suelen acompañar a los periodos de guerra o tensión internacional.
 
@@ -188,7 +348,6 @@ htmltools::img(src = base64enc::dataURI(file = ruta, mime = "image/gif"),
 ```
 
 ### La carrera del gasto en defensa
-
 Este tipo de gráfico animado, conocido como *bar chart race*, se ha popularizado en redes sociales por lo visual que es. Aquí compiten los países que más han gastado en defensa a lo largo de los años.
 
 ```{r}
@@ -245,8 +404,408 @@ htmltools::img(src = base64enc::dataURI(file = ruta, mime = "image/gif"),
                style = "width:100%;")
 ```
 
-### ¿En qué se gasta el dinero público en España?
 
+### Evolución del gasto en defensa entre el 2000 y 2024 de la UE (comparación con la media europea)
+Mediante un gráfico de líneas, se representa la evolución temporal de una variable y se compara su comportamiento entre distintos países. Para facilitar su interpretación, se han incorporado dos referencias: la media europea del periodo (1,26 %) y una línea vertical que señala el inicio de la guerra de Ucrania en 2022, con el fin de contextualizar los cambios observados en la evolución del gasto.
+```{r}
+df_original <- import("datos/brutos/gasto_defensa_eurostat.csv")
+df_original_nombres <- label_eurostat(df_original, dic = "all")
+
+df_original_nombres <- df_original_nombres |> 
+  select(geo, time, values) |> 
+  filter(time >= "2010-01-01", time < "2025-01-01") 
+
+df_original_nombres_sin_medias_ue <- df_original_nombres |> 
+  filter(geo != "European Union - 27 countries (from 2020)", 
+         !startsWith(geo, "Euro area"))   #para hacer el gráfico me va a interesar sin estas medias, teniendo solo los datos del país
+
+#GRÁFICO COMPARACIÓN MEDIA DE LA UE
+#MEDIA DE LA UE (2010-2024)
+
+media_ue <- df_original_nombres |> 
+  filter(geo== "European Union - 27 countries (from 2020)") |> 
+  summarise(media_ue= mean(values, na.rm= TRUE))
+
+#GRÁFICO EVOLUCIÓN DE LOS PAÍSES
+
+gr_evolucion_gasto_defensa <- df_original_nombres_sin_medias_ue |> 
+  ggplot(aes(x = time, y = values, colour = geo, group = geo)) + 
+  geom_line() +
+  geom_hline( yintercept = 1.26,
+              colour = "black",
+              linewidth = 0.6,
+              linetype = "dashed") +
+  scale_color_manual(
+    values = c(
+      "Estonia" = "red",
+      "Poland" = "red",
+      "Lithuania" = "red",
+      "Spain" = "darkblue",
+      "Ireland" = "darkgreen",
+      "Iceland" = "darkgreen", 
+      "Slovakia" = "red", 
+      "Hungary"= "red", 
+      "Romania"= "red", 
+      "Finland"= "red",
+      "Latvia"= "red", 
+      "Greece" = "darkgreen"),
+    na.value = "grey75") +
+  labs(title= "Evolución del gasto en defensa agregado (2010-2024)", 
+       subtitle= "En comparación con la media anual de la Unión Europea", 
+       x= "Año", 
+       y= "% del gasto en defensa") + 
+  theme_minimal()
+
+
+
+paises_destacados <- c("Estonia", "Poland", "Lithuania", 
+                       "Slovakia", "Hungary", "Romania", "Finland", 
+                       "Latvia", "Spain", "Ireland", "Iceland", "Greece")
+
+gr_evolucion_gasto_defensa<- gr_evolucion_gasto_defensa + geom_text(data = df_original_nombres_sin_medias_ue |> 
+                                                                      filter(geo %in% paises_destacados, !is.na(values)) |> 
+                                                                      group_by(geo) |> 
+                                                                      slice_max(time, n=1),
+                                                                    aes(label=geo), 
+                                                                    hjust= -0.1, 
+                                                                    size= 3) + 
+  theme(legend.position = "none") + 
+  scale_x_date(expand= expansion(mult= c(0.01, 0.10)))
+
+
+gr_evolucion_gasto_defensa<- gr_evolucion_gasto_defensa + geom_vline(xintercept= as.Date("2022-01-01"), 
+                                                                     colour= "black", 
+                                                                     linewidth = 1.2, 
+                                                                     linetype= "dashed") + 
+  annotate("text", 
+           x= as.Date("2022-01-01"), 
+           y= Inf, 
+           label= "Guerra de Ucrania (2022)", 
+           colour= "black",
+           hjust= -0.1, 
+           vjust= 1.5, 
+           size= 3) + 
+  annotate("text", 
+           x= min(df_original_nombres_sin_medias_ue$time, na.rm= TRUE), 
+           y= 1.26, 
+           label= "Media UE (1,26%)",
+           colour="black", 
+           hjust= -0.1, 
+           vjust= -1, 
+           size= 3) + 
+  theme(panel.grid.major= element_blank(), 
+        panel.grid.minor= element_blank(), 
+        axis.text.x = element_text(angle= 45, hjust= 1))+
+  scale_y_continuous ( breaks= seq(0, 3, by= 0.25)) + 
+  scale_x_date(date_breaks= "1 year", date_labels = "%Y",
+               expand= expansion(mult=c(0.01, 0.10)))
+
+gr_evolucion_gasto_defensa
+```
+
+
+## Análisis del esfuerzo económico: ¿gastan más los países que realizan un mayor esfuerzo?
+Mediante tres gráficos de dispersión se compara la relación entre el gasto en defensa en términos absolutos (millones de euros) y el esfuerzo económico que representa para cada país (porcentaje del PIB) en los años 1995, 2019 y 2024. Esta representación permite observar cómo ha evolucionado esta relación a lo largo del tiempo e identificar las diferencias entre los países europeos.
+```{r}
+df_defensa_euros_original <- import(
+  "datos/brutos/gasto_defensa_milloneseuros.csv")
+
+df_defensa_pib_original <- import(
+  "datos/brutos/gasto_defensa_eurostat.csv")
+#GASTO EN DEFENSA EN MILLONES DE EUROS
+df_defensa_euros_2024 <- df_defensa_euros_original |>
+  filter(time == as.Date("2024-01-01"))
+
+#GASTO EN DEFENSA COMO PORCENTAJE DEL PIB
+df_defensa_pib_2024 <- df_defensa_pib_original |>
+  filter(time == as.Date("2024-01-01"))
+
+#UNIMOS DATA FRAMES
+
+df_comparacion_defensa <- df_defensa_euros_2024 |>
+  select(geo, time, gasto_euros = values) |>
+  inner_join(
+    df_defensa_pib_2024 |>
+      select(geo, time, gasto_pib = values),
+    by = c("geo", "time") )
+
+#ELIMINAMOS LOS AGREGADOS
+
+df_comparacion_defensa <- df_comparacion_defensa |>
+  filter(
+    !startsWith(geo, "EU"),
+    !startsWith(geo, "EA")) |>
+  arrange(desc(gasto_pib))
+
+#GRÁFICO DISPERSION 2024
+
+paises_destacados <- c(
+  "ES", "DE", "FR", "PL", "EE", "IT",
+  "IE", "MT", "LV", "CY", "BE")
+
+gr_dispersion_defensa <- df_comparacion_defensa |>
+  ggplot(aes(x = gasto_euros, y = gasto_pib)) +
+  geom_point(colour = "darkblue", size = 2) +
+  labs(
+    subtitle = "Año 2024",
+    x =NULL ,
+    y = NULL) +
+  theme_minimal() 
+
+gr_dispersion_defensa <- gr_dispersion_defensa +
+  geom_point(
+    data = df_comparacion_defensa |>
+      filter(geo %in% paises_destacados)
+  ) +
+  geom_text(
+    data = df_comparacion_defensa |>
+      filter(geo %in% paises_destacados),
+    aes(label = geo),
+    nudge_y = 0.15 ) +
+  scale_x_continuous(
+    breaks = seq(0, 60000, by = 5000) ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1) ) +
+  scale_y_continuous(
+    breaks = seq(0, 4, by = 0.25)) +
+  theme(
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank())
+
+#EL MISMO GRAFICO PARA 1995
+
+df_defensa_euros_1995 <- df_defensa_euros_original |>
+  filter(time == as.Date("1995-01-01"))
+
+df_defensa_pib_1995 <- df_defensa_pib_original |>
+  filter(time == as.Date("1995-01-01"))
+
+
+df_comparacion_defensa_1995 <- df_defensa_euros_1995 |>
+  select(geo, time, gasto_euros = values) |>
+  inner_join(
+    df_defensa_pib_1995 |>
+      select(geo, time, gasto_pib = values),
+    by = c("geo", "time")
+  )
+
+
+df_comparacion_defensa_1995 <- df_comparacion_defensa_1995 |>
+  filter(
+    !startsWith(geo, "EU"),
+    !startsWith(geo, "EA")
+  ) |>
+  arrange(desc(gasto_pib))
+
+
+gr_dispersion_defensa_1995 <- df_comparacion_defensa_1995 |>
+  ggplot(aes(x = gasto_euros, y = gasto_pib)) +
+  geom_point(colour = "darkblue", size = 2) +
+  labs(
+    subtitle = "Año 1995",
+    x = NULL ,
+    y = "Gasto en defensa (% del PIB)") +
+  theme_minimal()
+
+
+gr_dispersion_defensa_1995 <- gr_dispersion_defensa_1995 +
+  geom_point(
+    data = df_comparacion_defensa_1995 |>
+      filter(geo %in% paises_destacados)
+  ) +
+  geom_text(
+    data = df_comparacion_defensa_1995 |>
+      filter(geo %in% paises_destacados),
+    aes(label = geo),
+    nudge_y = 0.15
+  ) +
+  scale_x_continuous(
+    limits = c(0, 60000),
+    breaks = seq(0, 60000, by = 5000)
+  ) +
+  scale_y_continuous(
+    limits = c(0, 4),
+    breaks = seq(0, 4, by = 0.25)
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  ) +
+  theme(
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+
+
+#EL MISMO PARA 20219
+
+df_defensa_euros_2019 <- df_defensa_euros_original |>
+  filter(time == as.Date("2019-01-01"))
+
+df_defensa_pib_2019 <- df_defensa_pib_original |>
+  filter(time == as.Date("2019-01-01"))
+
+
+df_comparacion_defensa_2019 <- df_defensa_euros_2019 |>
+  select(geo, time, gasto_euros = values) |>
+  inner_join(
+    df_defensa_pib_2019 |>
+      select(geo, time, gasto_pib = values),
+    by = c("geo", "time")
+  )
+
+
+df_comparacion_defensa_2019 <- df_comparacion_defensa_2019 |>
+  filter(
+    !startsWith(geo, "EU"),
+    !startsWith(geo, "EA")
+  ) |>
+  arrange(desc(gasto_pib))
+
+
+gr_dispersion_defensa_2019 <- df_comparacion_defensa_2019 |>
+  ggplot(aes(x = gasto_euros, y = gasto_pib)) +
+  geom_point(colour = "darkblue", size = 2) +
+  labs(
+    subtitle = "Año 2019",
+    x = "Gasto en defensa (millones de euros)" ,
+    y = NULL ) +
+  theme_minimal()
+
+
+gr_dispersion_defensa_2019 <- gr_dispersion_defensa_2019 +
+  geom_point(
+    data = df_comparacion_defensa_2019 |>
+      filter(geo %in% paises_destacados)
+  ) +
+  geom_text(
+    data = df_comparacion_defensa_2019 |>
+      filter(geo %in% paises_destacados),
+    aes(label = geo),
+    nudge_y = 0.15
+  ) +
+  scale_x_continuous(
+    limits = c(0, 60000),
+    breaks = seq(0, 60000, by = 5000)
+  ) +
+  scale_y_continuous(
+    limits = c(0, 4),
+    breaks = seq(0, 4, by = 0.25)
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  ) +
+  theme(
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank())
+ 
+
+
+#JUNTO LOS TRES GRÁFICOS
+gr_dispersion_años <-
+  gr_dispersion_defensa_1995 +
+  gr_dispersion_defensa_2019 +
+  gr_dispersion_defensa + plot_layout(ncol = 3) +
+  plot_annotation(
+    title = "Gasto en defensa y esfuerzo económico en países europeos") &
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 7),
+    axis.text.y = element_text(size = 7))
+
+gr_dispersion_años
+```
+
+## Prioridades del gasto público
+### Comparación entre países europeos
+Mediante un gráfico de barras apiladas se representa la composición del gasto público de ocho países europeos en los años 2000 y 2024. Se muestra el peso relativo de distintas partidas presupuestarias sobre el gasto público total, lo que permite comparar las prioridades de gasto de cada país y observar cómo han cambiado a lo largo del tiempo.
+```{r}
+paises_seleccionados <- c(
+  "ES", "EL", "EE", "LV",
+  "LT", "PL", "BG", "RO")
+
+
+df_original <- import("datos/brutos/gastos_publicos_eurostat.csv")
+
+
+df_gastos_filtrados <- df_original |> 
+  filter(cofog99 %in% c("GF02", "GF03", "GF04",
+                        "GF07", "GF09", "GF10"))
+
+df_gastos_filtrados <- df_gastos_filtrados |>
+  mutate(cofog99 = recode(cofog99,
+                          "GF02" = "Defensa",
+                          "GF03" = "Orden público y seguridad",
+                          "GF04" = "Asuntos económicos",
+                          "GF07" = "Sanidad",
+                          "GF09" = "Educación",
+                          "GF10" = "Protección social")) |> 
+  filter(time %in% as.Date(c("2000-01-01", "2024-01-01")))
+
+
+
+df_total<- df_original |>   filter(cofog99 == "TOTAL",
+                                   time %in% as.Date(c("2000-01-01", "2024-01-01")))
+#CALCULAR PESO DE CADA PARTIDAS
+df_peso_gastos <- df_gastos_filtrados |> 
+  left_join(df_total |> 
+              select(geo, time, gasto_total= values), 
+            by= (c("geo", "time"))) |> 
+  mutate(peso= (values/gasto_total)*100)
+
+
+df_otros <- df_peso_gastos |> 
+  group_by(geo, time) |> 
+  summarise(peso= 100 - sum(peso), 
+            .groups= "drop") |> 
+  mutate(cofog99= "Otros gastos")
+
+df_peso_gastos <- bind_rows(
+  df_peso_gastos,
+  df_otros)
+
+#GRÁFICO 
+gr_comparacion_peso <- df_peso_gastos |> 
+  mutate(pais= recode(geo, 
+                      "BG"= "Bulgaria", 
+                      "EE" = "Estonia",
+                      "EL" = "Grecia",
+                      "ES" = "España",
+                      "LT" = "Lituania",
+                      "LV" = "Letonia",
+                      "PL" = "Polonia",
+                      "RO" = "Rumanía")) |> 
+  mutate(pais_año= paste(pais, format(time, "%Y"))) |> 
+  ggplot(aes(x= pais_año, y=peso, fill=cofog99)) + 
+  geom_col(width = 0.7) + 
+  scale_fill_manual(values= c("Defensa" = "#264653",
+                              "Orden público y seguridad" = "#2A9D8F",
+                              "Asuntos económicos" = "#E9C46A",
+                              "Sanidad" = "#E76F51",
+                              "Educación" = "#457B9D",
+                              "Protección social" = "#A8DADC", 
+                              "Otros gastos"= "#BDBDBD")) + 
+  labs(title= "Composición del gasto público por países", 
+       subtitle = "Comparación entre 2000 y 2024", 
+       x= "Año", 
+       y= "Peso sobre el gasto público total (%)", 
+       fill= "Partida de gasto", 
+       caption= "Fuente: Elaboración propia a partir de Eurostat (gov_10a_exp).") +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 15),
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 9),
+    panel.grid.major.x = element_blank(),
+    legend.position = "right" ) + 
+  geom_vline( xintercept = seq(2.5, 14.5, by=2), 
+              colour = "black", 
+              linetype= "dashed", 
+              linewidth = 0.4) + 
+  scale_y_continuous(breaks= seq(0, 100, by=5))
+
+gr_comparacion_peso
+```
+
+### ¿En qué se gasta el dinero público en España?
+El diagrama muestra cómo distribuyó España su gasto público en 2024. El grosor de cada rama representa su peso en España. En azul aparecen las partidas a las que España dedica una proporción igual o mayor que la media de la UE, y en rojo aquellas a las que dedica una menor.
 ```{r}
 nivel_1 <- c("Servicios Publicos", "Defensa", "Orden Publico", "Asuntos Economicos",
              "Medio Ambiente", "Vivienda", "Salud", "Cultura", "Educacion",
@@ -393,10 +952,7 @@ p_es_dif <- sankeyNetwork(Links = links, Nodes = nodes,
 p_es_dif
 ```
 
-El diagrama muestra cómo distribuyó España su gasto público en 2024. El grosor de cada rama representa su peso en España. En azul aparecen las partidas a las que España dedica una proporción igual o mayor que la media de la UE, y en rojo aquellas a las que dedica una menor.
-
 ### Los contratos públicos en Europa
-
 La plataforma TED de la Unión Europea recoge las licitaciones públicas y permite analizar en qué se gasta el dinero público. En las diferencias de importe, un valor negativo indica que se adjudicó por menos de lo estimado.
 
 ```{r}
@@ -522,8 +1078,7 @@ p4.1 <- contratos_diferencia |>
   theme(
     legend.position = "none",
     plot.title = element_text(face = "bold"),
-    panel.grid.minor = element_blank()
-  )
+    panel.grid.minor = element_blank() )
 
 contratos_porcentaje <-  contratos |> 
   summarise(media = mean(porcentaje, na.rm = TRUE), .by = actividad) |> 
@@ -541,8 +1096,7 @@ p4.2 <- contratos_porcentaje |>
   theme(
     legend.position = "none",
     plot.title = element_text(face = "bold"),
-    panel.grid.minor = element_blank()
-  )
+    panel.grid.minor = element_blank() )
 
 p4.1 / p4.2
 ```
