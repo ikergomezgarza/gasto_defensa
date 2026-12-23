@@ -7,7 +7,7 @@ project:
 
 #- BLOQUE 2: has de cambiar algunas cosas (busca CAMBIALO !!!) ----------------
 website:
-  title: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES"                                 #- CAMBIALO !!!
+  title: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES"                                
   navbar:
     logo: imagenes/nuevo_logo_uv.svg     #- el logo de la UV, a la izquierda de la barra (en blanco: lo hace plantilla.css)
     left:
@@ -15,16 +15,15 @@ website:
         href: index.html            #- index.html (y no .qmd): así sale solo la casita, sin texto
     right:
       - text: "El trabajo"
-        href: trabajo.qmd
-      - text: "Slides"              #- para el trabajo INDIVIDUAL: borra estas 3 líneas
+        href: trabajoBigData.qmd
+      - text: "Slides"              
         href: slides.qmd
         target: _blank
       - icon: github
-        href: "https://github.com/tu-usuario"               #- CAMBIALO !!!
-      - icon: envelope
-        href: "mailto:tu-correo@alumni.uv.es"               #- CAMBIALO !!!
+        href: "https://github.com/ikergomezgarza/gasto_defensa"         
+     
   page-footer:
-    left: "© 2026 Pepe Botika, Bufalo Bill y Sitting Bull"  #- CAMBIALO !!! vuestros nombres
+    left: "© 2026 Iker Gomez, Miquel Martínez y Sofia Gregori"  
     center: "Hecho con [Quarto](https://quarto.org)"
     right: "[Web de la asignatura](https://perezp44.github.io/intro-ds-26-27-web/)"
   favicon: imagenes/favicon.jpeg  #- el icono de la pestaña del navegador

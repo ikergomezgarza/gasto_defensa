@@ -72,21 +72,96 @@ mapa_europa <- gisco_get_countries(year= "2024",
 # Sankey
 gasto_publico <- import("../datos/procesados/gasto_ue.csv")
 gasto_defensa <- import("../datos/procesados/defensa_ue.csv")
+
+contratos_ue <- import("../datos/procesados/contratos_ue.csv") 
+
+contratos <- contratos_ue |> 
+  mutate(anyo = as.integer(str_extract(`Notice publication number`, "\\d{4}(?=\\D*$)")),  
+         tipo = str_trim(str_extract(`Main nature of the contract`, "^[^,]+")),
+         actividad = str_trim(str_extract(`Activity of the contracting authority`, "^[^,]+")),
+         diferencia = `Estimated value excluding VAT` - `Value of the tender`,
+         porcentaje = (`Estimated value excluding VAT` - `Value of the tender`) / `Estimated value excluding VAT`) |> 
+  drop_na(tipo, `Estimated value excluding VAT`, `Value of the tender`) |> 
+  distinct(across(-c(`Publication date`,`Notice publication number`, `Value of the tender`, diferencia)), .keep_all = TRUE) |> 
+  filter(anyo >= 2024, diferencia < 1000000000, `Estimated value excluding VAT` > 1000) 
+  
 ```
 ## 3. EL GASTO EN DEFENSA PARA EL MUNDO
 
 [PARTE IKER]
+```{r}
+#| layout-ncol: 2
+datos <- datos_mundo |>
+  mutate(year = as.integer(year)) |>
+  filter(year == 2025) |>
+  mutate(US_Mill = as.numeric(US_Mill)) |>
+  filter(!is.na(US_Mill)) |>
+  select(iso3c, US_Mill, Country)
+
+df <- geo_mundo |>
+  left_join(datos, by = c("adm0_a3" = "iso3c"))
+
+
+mapa_interactivo_gasto <- plot_ly(type = "choropleth", 
+                                  locations = df$Country,
+                                  locationmode = "country names",
+                                  z = df$US_Mill,
+                                  colorscale = list(c(0, "#DCEAF7"),   
+                                                    c(1, "#08306B")),  
+                                  zmin = 0,                            
+                                  zmax = 300000) |>
+  colorbar(title = "Millones de US$", tickformat = ",", x = 0.5, xanchor = "center",
+           y = -0.05, len = 0.6, thickness = 12) |> 
+  layout(title = "Gasto militar en el mundo<br><sup>Millones de dólares corrientes. Año 2025</sup>",
+         margin = list(l = 0, r = 0, t = 50, b = 0),
+         annotations = list(text = "Fuente: SIPRI",
+                       x = 1, y = -0.08,
+                       xref = "paper", yref = "paper",
+                       showarrow = FALSE))
+
+datos <- datos_mundo |>
+  mutate(year = as.integer(year)) |>
+  filter(year == 2025) |>
+  mutate(Share_GDP = round(as.numeric(Share_GDP) * 100,1)) |>
+  filter(!is.na(Share_GDP)) |>
+  select(iso3c, Share_GDP, Country)
+
+df_pib <- geo_mundo |>
+  left_join(datos, by = c("adm0_a3" = "iso3c"))
+
+mapa_interactivo_PC_PIB <- plot_ly(type = "choropleth", 
+                                   locations = df_pib$Country,
+                                   locationmode = "country names",
+                                   z = df_pib$Share_GDP,
+                                   colorscale = list(c(0, "#DCEAF7"),   
+                                                     c(1, "#08306B")),  
+                                   zmin = 0,                            
+                                   zmax = 20) |>
+  colorbar(title = "Gasto % PIB", tickformat = ",", x = 0.5, xanchor = "center",
+           y = -0.05, len = 0.6, thickness = 12) |>  
+  layout(title = "Gasto militar en el mundo<br><sup>Porcentaje de PIB. Año 2025</sup>",
+         margin = list(l = 0, r = 0, t = 50, b = 0),
+         annotations = list(text = "Fuente: SIPRI",
+                            x = 1, y = -0.08,
+                            xref = "paper", yref = "paper",
+                            showarrow = FALSE))
+
+mapa_interactivo_gasto 
+mapa_interactivo_PC_PIB 
+```
 
 ## 4. GASTO EN DEFENSA DE LA UNIÓN EUROPEA 
 ### Comparación del año 2000, 2019, 2024
 ```{r}
 library(tidyverse) 
 library(eurostat)
+library(rio) 
 library(sf) #geometrías y mapas geográficos
 library(giscoR) #acceder a información geográfica
 
-df_original <- get_eurostat("gov_10a_exp",
-                            filters = list(time=2024))   
+#df_original <- get_eurostat("gov_10a_exp",filters = list(time=2024))   
+
+df_original <- import("./datos/brutos/gov_a10_exp_2024.csv")
 
 df_defensa_pc_pib <- df_original |>
   filter(
@@ -119,7 +194,10 @@ mapa_gasto_defensa_2024 <- mapa_defensa |> ggplot() +
      axis.ticks = element_blank()  )
 
 #2019 --------
-df_original_2019 <- get_eurostat("gov_10a_exp",                                 filters = list(time=2019))  
+
+#df_original_2019 <- get_eurostat("gov_10a_exp", filters list(time=2019)) 
+
+df_original_2019 <- import("./datos/brutos/gov_a10_exp_2019.csv")
 
 df_defensa_pc_pib_2019 <- df_original_2019 |>
   filter(
@@ -151,8 +229,9 @@ mapa_gasto_defensa_2019 <- mapa_defensa_2019|> ggplot() +
     axis.ticks = element_blank() )
 
 #2000-----------
-df_original_2000 <- get_eurostat("gov_10a_exp",
-                                 filters = list(time=2000))  
+#df_original_2000 <- get_eurostat("gov_10a_exp", filters = list(time=2000))  
+
+df_original_2000 <- import("./datos/brutos/gov_a10_exp_2000.csv")
 
 df_defensa_pc_pib_2000 <- df_original_2000 |>
   filter(
@@ -236,26 +315,23 @@ print(mapas_2000_2019_2024)
 ## 5. EVOLUCIÓN DEL GASTO EN DEFENSA EN EL MUNDO
 
 [PARTE IKER]
+```{r}
+ruta <- "../plots/evolucion_paises.gif"
+stopifnot(file.exists(ruta))
 
-## 5.1 LA CARRERA DEL GASTO EN DEFENSA
-
-[PARTE IKER]
+htmltools::img(src = base64enc::dataURI(file = ruta, mime = "image/gif"),
+               style = "width:100%;")
+```
 
 ## 6. EVOLUCIÓN DEL GASTO EN DEFENSA EN DIFERENTES PAÍSES EUROPEOS
 ```{r}
 
 # 4. EVOLUCIÓN DEL GASTO EN DEFENSA EN LOS DIFERENTES PAÍSES
 
-df_original <- get_eurostat(
-  "gov_10a_exp",
-  filters = list(
-    freq = "A",
-    unit = "PC_GDP",
-    sector = "S13",
-    cofog99 = "GF02",
-    na_item = "TE"
-  )
-)
+#df_original <- get_eurostat("gov_10a_exp",
+#  filters = list(freq = "A", unit = "PC_GDP", sector = "S13", cofog99 = "GF02",   na_item = "TE"))
+
+df_original <- import("./datos/brutos/gov_a10_exp_evolucion.csv")
 
 # Etiquetas de los países
 df_original_nombres <- label_eurostat(df_original, dic = "all")
@@ -683,10 +759,271 @@ gr_comparacion_peso
 ```
 
 ## 8.2 ¿EN QUÉ SE GASTA EL DINERO EN ESPAÑA?
-[PARTE DE IKER]
+```{r}
+nivel_1 <- c("Servicios Publicos", "Defensa", "Orden Publico", "Asuntos Economicos",
+             "Medio Ambiente", "Vivienda", "Salud", "Cultura", "Educacion",
+             "Proteccion Social")
+
+nivel_2 <- c("Funcionamiento","Servicios de defensa", "Inversiones")
+
+nivel_3 <- c("Personal", "Rentas de la propiedad", "Transferencias corrientes", "Transferencia de capital")
+
+gasto_1 <- gasto_publico |> 
+  filter(geo == "ES" & time == "2024-01-01" & cofog99 %in% nivel_1) |> 
+  mutate(PC_total = values / (sum(values)) * 100)
+
+gasto_2 <- gasto_defensa |> 
+  filter(geo == "ES" & time == "2024-01-01" & na_item %in% nivel_2 & sector == "S13") |> 
+  mutate(PC_total = values / (sum(values)))
+
+gasto_3 <- gasto_defensa |> 
+  filter(geo == "ES" & time == "2024-01-01" & na_item %in% nivel_3 & sector == "S13") |> 
+  mutate(values = values + .1) |> 
+  mutate(PC_total =  (values / (sum(values))))
+
+link_1 <- data.frame(source = "Gasto público",
+                     target = gasto_1$cofog99,
+                     value  = gasto_1$PC_total)
+
+link_2 <- data.frame(source = "Defensa",
+                     target = gasto_2$na_item,
+                     value  = gasto_2$PC_total)
+
+link_3 <- data.frame(source = "Servicios de defensa",
+                     target = gasto_3$na_item,
+                     value  = gasto_3$PC_total)
+
+links <- bind_rows(link_1, link_2, link_3)
+
+links_es <- links |> 
+  rename(value_es = value)
+
+nodes <- data.frame(
+  name = c("Gasto público",
+           nivel_1[nivel_1 %in% gasto_1$cofog99],
+           nivel_2[nivel_2 %in% gasto_2$na_item],
+           nivel_3[nivel_3 %in% gasto_3$na_item]))
+
+links$IDsource <- match(links$source, nodes$name)-1
+links$IDtarget <- match(links$target, nodes$name)-1
+
+colores <- htmlwidgets::JS('d3.scaleOrdinal()
+  .range(["#08306B", "#08519C", "#2171B5", "#4292C6", "#6BAED6", "#9ECAE1"])')
+
+p_es <- sankeyNetwork (Links = links, Nodes = nodes,
+                       Source = "IDsource", Target = "IDtarget",
+                       Value = "value", NodeID = "name", 
+                       colourScale = colores,
+                       sinksRight=FALSE)
+gasto_1 <- gasto_publico |> 
+  filter(time == "2024-01-01" & cofog99 %in% nivel_1) |> 
+  group_by(geo) |> 
+  mutate(PC_total = values / sum(values) * 100) |> 
+  ungroup() |> 
+  group_by(cofog99) |> 
+  summarise(PC_total = mean(PC_total, na.rm = TRUE))
+
+
+gasto_2 <- gasto_defensa |> 
+  filter(time == "2024-01-01" & na_item %in% nivel_2 & sector == "S13") |> 
+  group_by(geo) |> 
+  mutate(PC_total = values / sum(values)) |> 
+  ungroup() |> 
+  group_by(na_item) |> 
+  summarise(PC_total = mean(PC_total, na.rm = TRUE))
+
+
+gasto_3 <- gasto_defensa |> 
+  filter(time == "2024-01-01" & na_item %in% nivel_3 & sector == "S13") |> 
+  mutate(values = values + .1) |> 
+  group_by(geo) |> 
+  mutate(PC_total = values / sum(values)) |> 
+  ungroup() |> 
+  group_by(na_item) |> 
+  summarise(PC_total = mean(PC_total, na.rm = TRUE))
+
+link_1 <- data.frame(source = "Gasto público",
+                     target = gasto_1$cofog99,
+                     value  = gasto_1$PC_total)
+
+link_2 <- data.frame(source = "Defensa",
+                     target = gasto_2$na_item,
+                     value  = gasto_2$PC_total)
+
+link_3 <- data.frame(source = "Servicios de defensa",
+                     target = gasto_3$na_item,
+                     value  = gasto_3$PC_total)
+
+links <- bind_rows(link_1, link_2, link_3)
+
+links_eu <- links |> 
+  rename(value_eu = value)
+
+nodes <- data.frame(
+  name = c("Gasto público",
+           nivel_1[nivel_1 %in% gasto_1$cofog99],
+           nivel_2[nivel_2 %in% gasto_2$na_item],
+           nivel_3[nivel_3 %in% gasto_3$na_item]))
+           
+links$IDsource <- match(links$source, nodes$name)-1
+links$IDtarget <- match(links$target, nodes$name)-1
+
+colores <- htmlwidgets::JS('d3.scaleOrdinal()
+  .range(["#08306B", "#08519C", "#2171B5", "#4292C6", "#6BAED6", "#9ECAE1"])')
+
+p_eu <- sankeyNetwork(Links = links, Nodes = nodes,
+              Source = "IDsource", Target = "IDtarget",
+              Value = "value", NodeID = "name", 
+              colourScale = colores,
+              sinksRight=FALSE)
+
+links <- links_es |> 
+  left_join(links_eu, by = c("source", "target")) |> 
+  mutate(color = ifelse(value_es < value_eu, "Menos", "Mas"))
+
+links$IDsource <- match(links$source, nodes$name)-1
+links$IDtarget <- match(links$target, nodes$name)-1
+
+# cada nodo toma el color de la rama que le llega
+nodes$group <- links$color[match(nodes$name, links$target)]
+nodes$group[is.na(nodes$group)] <- "Neutro" 
+
+colores <- htmlwidgets::JS('d3.scaleOrdinal()
+  .domain(["Menos", "Mas", "Neutro"])
+  .range(["#FF0000", "#08519C", "#999999"])')
+
+p_es_dif <- sankeyNetwork(Links = links, Nodes = nodes,
+                          Source = "IDsource", Target = "IDtarget",
+                          Value = "value_es", NodeID = "name",
+                          NodeGroup = "group",
+                          LinkGroup = "color",
+                          colourScale = colores,
+                          sinksRight = FALSE)
+
+htmlwidgets::saveWidget(p_es_dif, "sankey_dif_es.html",
+                        selfcontained = TRUE)
+```
+<iframe data-src="sankey_dif_es.html" width="100%" height="540" style="border:none;"></iframe>
 
 ## 8.3 CONTRATOS PÚBLICOS EN EUROPA
-[PARTE DE IKER]
+```{r}
+#| layout-ncol: 2
+contratos_anuales <- contratos |> 
+  summarise(n = n(), .by = c(anyo, tipo))
+
+p1 <- contratos_anuales |> 
+  ggplot(aes(anyo, n, color = tipo, group = tipo)) + 
+  geom_line(linewidth = 1) +
+  labs(title = "Evolución anual de los contratos",
+       x = NULL,
+       y = "Número de contratos") +
+  scale_color_viridis_d() +
+  theme_minimal() 
+
+contratos_diferencia <-  contratos |> 
+  summarise(media = mean(diferencia, na.rm = TRUE), .by = tipo)
+
+p2.1 <- contratos_diferencia |> 
+  ggplot(aes(tipo, -media, fill = tipo)) + 
+  geom_col(width = 0.6) +
+  labs(title = "Diferencia media por tipo de contrato",
+       x = NULL,
+       y = "Diferencia media") +
+  scale_y_continuous(labels = scales::label_number(big.mark = ",")) +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+
+contratos_porcentaje <-  contratos |> 
+  summarise(media = mean(porcentaje, na.rm = TRUE), .by = tipo)
+
+p2.2 <- contratos_porcentaje |> 
+  ggplot(aes(tipo, -media, fill = tipo)) + 
+  geom_col(width = 0.6) +
+  labs(title = "Diferencia porcentual por tipo de contrato",
+       x = NULL,
+       y = "Diferencia porcentual") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+
+p1
+p2.1/p2.2
+
+```
+
+## 8.3 CONTRATOS PÚBLICOS EN EUROPA
+```{r}
+#| layout-ncol: 2
+
+contratos_anuales <- contratos |> 
+  summarise(n = n(), .by = actividad) |> 
+  mutate(actividad = forcats::fct_lump_n(actividad, n = 6, w = n)) |> 
+  drop_na(actividad) 
+
+p3 <- contratos_anuales |> 
+  summarise(n = sum(n), .by = actividad) |> 
+  ggplot(aes(x = "", y = n, fill = actividad)) +
+  geom_col(width = 1, color = "white") +
+  coord_polar("y") +
+  labs(title = "Distribución de contratos por actividad",
+       x = NULL, y = NULL, fill = NULL) +
+  scale_fill_viridis_d() +
+  theme_void() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    legend.position = "right"
+  )
+
+contratos_diferencia <-  contratos |> 
+  summarise(media = mean(diferencia, na.rm = TRUE), .by = actividad) |> 
+  filter(abs(media) > 500000)
+
+p4.1 <- contratos_diferencia |> 
+  ggplot(aes(actividad, -media, fill = actividad)) + 
+  geom_col(width = 0.6) +
+  labs(title = "Diferencia media por actividad de contrato",
+       x = NULL,
+       y = "Diferencia media") +
+  scale_y_continuous(labels = scales::label_number(big.mark = ",")) +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank() )
+
+contratos_porcentaje <-  contratos |> 
+  summarise(media = mean(porcentaje, na.rm = TRUE), .by = actividad) |> 
+  filter(actividad %in% c("Airport-related activities", "Defence", "Economic affairs", "Health", "Public order and safety"))
+
+p4.2 <- contratos_porcentaje |> 
+  ggplot(aes(actividad, -media, fill = actividad)) + 
+  geom_col(width = 0.6) +
+  labs(title = "Diferencia porcentual por actividad de gobierno",
+       x = NULL,
+       y = "Diferencia porcentual") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_viridis_d() +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank() )
+
+p3
+p4.1 / p4.2
+
+```
 
 ## 9. EVOLUCIÓN BURSÁTIL DEL SECTOR DEFENSA EUROPEO
 

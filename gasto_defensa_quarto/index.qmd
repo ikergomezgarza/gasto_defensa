@@ -1,7 +1,7 @@
 ---
 title: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES"
 
-image: imagenes/foto.png          #- CAMBIALO !!! poned una foto vuestra
+image: imagenes/imagen_portada.png          #- CAMBIALO !!! poned una foto vuestra
 about:
   template: trestles              #- {jolla, trestles, solana, marquee, broadside}
   image-shape: rectangle          #- {rectangle, rounded, round}
@@ -31,6 +31,6 @@ La web de la asignatura está [aquí](https://perezp44.github.io/intro-ds-26-27-
 
 Nuestro trabajo lleva por título: "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES". El objetivo es analizar como gastan el dinero diferentes paises en relacion a su PIB y esfuerzo economico y en que se destina el dinero
 
-El trabajo puede verse [aquí](trabajo.qmd), y las slides [aquí](slides.qmd){target="_blank"}.
+El trabajo puede verse [aquí](trabajoBigData.qmd) y las slides [aquí](slides.qmd).
 
 

@@ -1,10 +1,3 @@
-base
-methods
-datasets
-utils
-grDevices
-graphics
-stats
 tidyverse
 ggplot2
 tibble
@@ -27,3 +20,8 @@ gganimate
 magick
 gifski
 ragg
+rio
+countrycode
+networkD3
+htmlwidgets
+plotly

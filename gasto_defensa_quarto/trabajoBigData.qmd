@@ -309,8 +309,6 @@ El siguiente gráfico muestra cómo ha cambiado el gasto en defensa (% del PIB) 
 
 ```{r}
 #| eval: false
-#| echo: true
-#| code-fold: true
 
 datos <- datos_mundo |>
   mutate(year = as.integer(year)) |>
@@ -934,24 +932,6 @@ p1
 :::
 ::: {.column width="50%"}
 ```{r}
-contratos_diferencia <-  contratos |> 
-  summarise(media = mean(diferencia, na.rm = TRUE), .by = tipo)
-
-p2.1 <- contratos_diferencia |> 
-  ggplot(aes(tipo, -media, fill = tipo)) + 
-  geom_col(width = 0.6) +
-  labs(title = "Diferencia media por tipo de contrato",
-       x = NULL,
-       y = "Diferencia media") +
-  scale_y_continuous(labels = scales::label_number(big.mark = ",")) +
-  scale_fill_viridis_d() +
-  theme_minimal() +
-  theme(
-    legend.position = "none",
-    plot.title = element_text(face = "bold"),
-    panel.grid.minor = element_blank()
-  )
-
 contratos_porcentaje <-  contratos |> 
   summarise(media = mean(porcentaje, na.rm = TRUE), .by = tipo)
 
@@ -970,7 +950,7 @@ p2.2 <- contratos_porcentaje |>
     panel.grid.minor = element_blank()
   )
 
-p2.1 / p2.2
+p2.2
   
 ```
 :::
@@ -1005,24 +985,6 @@ p3
 :::
 ::: {.column width="50%"}
 ```{r}
-contratos_diferencia <-  contratos |> 
-  summarise(media = mean(diferencia, na.rm = TRUE), .by = actividad) |> 
-  filter(abs(media) > 500000)
-
-p4.1 <- contratos_diferencia |> 
-  ggplot(aes(actividad, -media, fill = actividad)) + 
-  geom_col(width = 0.6) +
-  labs(title = "Diferencia media por actividad de contrato",
-       x = NULL,
-       y = "Diferencia media") +
-  scale_y_continuous(labels = scales::label_number(big.mark = ",")) +
-  scale_fill_viridis_d() +
-  theme_minimal() +
-  theme(
-    legend.position = "none",
-    plot.title = element_text(face = "bold"),
-    panel.grid.minor = element_blank() )
-
 contratos_porcentaje <-  contratos |> 
   summarise(media = mean(porcentaje, na.rm = TRUE), .by = actividad) |> 
   filter(actividad %in% c("Airport-related activities", "Defence", "Economic affairs", "Health", "Public order and safety"))
@@ -1041,7 +1003,7 @@ p4.2 <- contratos_porcentaje |>
     plot.title = element_text(face = "bold"),
     panel.grid.minor = element_blank() )
 
-p4.1 / p4.2
+p4.2
 ```
 :::
 ::::
@@ -1339,7 +1301,9 @@ animate(
 
 ## Conclusiones
 
+Cada país tiene sus propios objetivos de gasto en defensa y, históricamente, algunos han destinado más recursos que otros. Sin embargo, la cifra de gasto en términos absolutos puede resultar engañosa si no se compara con el PIB de cada país.
 
+Desde la invasión rusa de Ucrania en 2022, los países vecinos han aumentado considerablemente su gasto en defensa. En este mismo periodo, grandes empresas del sector, especialmente europeas, han registrado fuertes subidas en bolsa, llegando en algunos casos a multiplicar su valor.
 
 ## Bibliografía
 
