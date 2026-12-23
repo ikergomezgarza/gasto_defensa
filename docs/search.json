@@ -52,8 +52,8 @@
     "objectID": "slides.html#introducción",
     "href": "slides.html#introducción",
     "title": "Análisis del gasto en defensa",
-    "section": "1. INTRODUCCIÓN",
-    "text": "1. INTRODUCCIÓN\nEl sector de la defensa ha ganado protagonismo en la economía internacional ante el aumento de las tensiones geopolíticas.\nEn este trabajo analizamos su evolución desde tres perspectivas:\n\nGasto militar: evolución y diferencias entre países.\nEconomía pública: distribución y destino de los recursos.\nMercados financieros: evolución bursátil de las empresas del sector"
+    "section": "",
+    "text": "El sector de la defensa ha ganado protagonismo en la economía internacional ante el aumento de las tensiones geopolíticas.\nEn este trabajo analizamos su evolución desde tres perspectivas:\n\nGasto militar: evolución y diferencias entre países.\nEconomía pública: distribución y destino de los recursos.\nMercados financieros: evolución bursátil de las empresas del sector"
   },
   {
     "objectID": "slides.html#datos",
@@ -67,21 +67,21 @@
     "href": "slides.html#el-gasto-en-defensa-para-el-mundo",
     "title": "Análisis del gasto en defensa",
     "section": "3. EL GASTO EN DEFENSA PARA EL MUNDO",
-    "text": "3. EL GASTO EN DEFENSA PARA EL MUNDO\n[PARTE IKER]"
+    "text": "3. EL GASTO EN DEFENSA PARA EL MUNDO"
   },
   {
     "objectID": "slides.html#gasto-en-defensa-de-la-unión-europea",
     "href": "slides.html#gasto-en-defensa-de-la-unión-europea",
     "title": "Análisis del gasto en defensa",
     "section": "4. GASTO EN DEFENSA DE LA UNIÓN EUROPEA",
-    "text": "4. GASTO EN DEFENSA DE LA UNIÓN EUROPEA\nComparación del año 2000, 2019, 2024"
+    "text": "4. GASTO EN DEFENSA DE LA UNIÓN EUROPEA\n\nComparación del año 2000, 2019, 2024"
   },
   {
     "objectID": "slides.html#evolución-del-gasto-en-defensa-en-el-mundo",
     "href": "slides.html#evolución-del-gasto-en-defensa-en-el-mundo",
     "title": "Análisis del gasto en defensa",
     "section": "5. EVOLUCIÓN DEL GASTO EN DEFENSA EN EL MUNDO",
-    "text": "5. EVOLUCIÓN DEL GASTO EN DEFENSA EN EL MUNDO\n[PARTE IKER]"
+    "text": "5. EVOLUCIÓN DEL GASTO EN DEFENSA EN EL MUNDO"
   },
   {
     "objectID": "slides.html#evolución-del-gasto-en-defensa-en-diferentes-países-europeos",
@@ -95,7 +95,7 @@
     "href": "slides.html#análisis-del-esfuerzo-económico",
     "title": "Análisis del gasto en defensa",
     "section": "7. ANÁLISIS DEL ESFUERZO ECONÓMICO:",
-    "text": "7. ANÁLISIS DEL ESFUERZO ECONÓMICO:\n¿Gastan más los países que realizan un mayor esfuerzo?"
+    "text": "7. ANÁLISIS DEL ESFUERZO ECONÓMICO:\n\n¿Gastan más los países que realizan un mayor esfuerzo?"
   },
   {
     "objectID": "slides.html#prioridades-del-gasto-público",
@@ -229,5 +229,12 @@
     "title": "ANÁLISIS DEL GASTO EN DEFENSA DE DIFERENTES PAÍSES",
     "section": "Bibliografía",
     "text": "Bibliografía\n\nEurostat (2026). General government expenditure by function (COFOG) (gov_10a_exp). https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table. Datos descargados el [fecha].\nSIPRI (2026). SIPRI Military Expenditure Database, 1949-2025. https://www.sipri.org/databases/milex. Datos descargados el [fecha].\nUnión Europea (2026). TED (Tenders Electronic Daily). https://ted.europa.eu. Datos descargados el [fecha].\nInvesting.com (2026). Cotizaciones históricas del sector defensa europeo y tipos de cambio EUR. https://es.investing.com."
+  },
+  {
+    "objectID": "slides.html",
+    "href": "slides.html",
+    "title": "Análisis del gasto en defensa",
+    "section": "",
+    "text": "El sector de la defensa ha ganado protagonismo en la economía internacional ante el aumento de las tensiones geopolíticas.\nEn este trabajo analizamos su evolución desde tres perspectivas:\n\nGasto militar: evolución y diferencias entre países.\nEconomía pública: distribución y destino de los recursos.\nMercados financieros: evolución bursátil de las empresas del sector"
   }
 ]

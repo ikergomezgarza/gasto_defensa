@@ -88,7 +88,6 @@ contratos <- contratos_ue |>
 ```
 ## 3. EL GASTO EN DEFENSA PARA EL MUNDO
 
-[PARTE IKER]
 ```{r}
 #| layout-ncol: 2
 datos <- datos_mundo |>
@@ -314,7 +313,6 @@ print(mapas_2000_2019_2024)
 
 ## 5. EVOLUCIÓN DEL GASTO EN DEFENSA EN EL MUNDO
 
-[PARTE IKER]
 ```{r}
 ruta <- "../plots/evolucion_paises.gif"
 stopifnot(file.exists(ruta))
@@ -898,10 +896,14 @@ p_es_dif <- sankeyNetwork(Links = links, Nodes = nodes,
                           NodeGroup = "group",
                           LinkGroup = "color",
                           colourScale = colores,
-                          sinksRight = FALSE)
+                          sinksRight = FALSE,
+                          width = 950, height = 500)
 
 htmlwidgets::saveWidget(p_es_dif, "sankey_dif_es.html",
                         selfcontained = TRUE)
+
+invisible(file.copy("sankey_dif_es.html", "../docs/sankey_dif_es.html",
+                    overwrite = TRUE))
 ```
 <iframe data-src="sankey_dif_es.html" width="100%" height="540" style="border:none;"></iframe>
 

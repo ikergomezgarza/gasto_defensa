@@ -18,7 +18,7 @@ about:
       href: "mailto: sogreva@alumni.uv.es"   
     - icon: github
       text: Github
-      href: "mailto: igogar8@alumni.uv.es" 
+      href: "https://github.com/ikergomezgarza/trabajo_BigData_equipo"
 toc: false
 code-tools: false
 ---
