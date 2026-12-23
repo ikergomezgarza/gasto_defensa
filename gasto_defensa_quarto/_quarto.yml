@@ -2,7 +2,7 @@
 #- BLOQUE 1: NO TOCAR ----------------------------------------------------------
 project:
   type: website
-  output-dir: docs                #- la web se genera en docs/ (es lo que se publica en Github Pages)
+  output-dir: ../docs                #- la web se genera en docs/ (es lo que se publica en Github Pages)
 
 
 #- BLOQUE 2: has de cambiar algunas cosas (busca CAMBIALO !!!) ----------------
