@@ -667,7 +667,6 @@ gr_dispersion_años <-
 gr_dispersion_años
 ```
 
-## 8. PRIORIDADES DEL GASTO PÚBLICO
 ## 8.1 COMPARACIÓN ENTRE PAÍSES EUROPEOS
 ```{r}
 paises_seleccionados <- c(
